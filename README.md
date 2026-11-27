@@ -8,6 +8,9 @@ A farmer taps one big button and describes the crop problem in Telugu, Hindi or 
 
 ---
 
+**Live demo (no install):** https://revanthreddykonda777-source.github.io/krishi-vaani/
+This version runs fully in the browser: the same expert engine is built into the app, and it uses the browser's voice. Open it in Microsoft Edge to hear Telugu.
+
 ## Run it (one command)
 
 ```bash

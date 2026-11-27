@@ -2,9 +2,11 @@
 // - Pages: network first, fall back to the saved copy.
 // - Built files and fonts: saved copy first (they never change once built).
 // - /api: always network (the app has its own offline fallback).
+// Works at "/" (Docker) and under a sub-path (e.g. GitHub Pages /krishi-vaani/).
 
-const CACHE = 'krishi-vaani-v1';
-const SHELL = ['/', '/manifest.webmanifest', '/icon.svg'];
+const CACHE = 'krishi-vaani-v2';
+const SCOPE = new URL(self.registration.scope).pathname; // e.g. "/" or "/krishi-vaani/"
+const SHELL = [SCOPE, `${SCOPE}manifest.webmanifest`, `${SCOPE}icon.svg`];
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 
 self.addEventListener('install', (event) => {
@@ -24,10 +26,10 @@ async function networkFirst(request) {
   const cache = await caches.open(CACHE);
   try {
     const response = await fetch(request);
-    if (response.ok) cache.put('/', response.clone());
+    if (response.ok) cache.put(SCOPE, response.clone());
     return response;
   } catch {
-    return (await cache.match('/')) || Response.error();
+    return (await cache.match(SCOPE)) || Response.error();
   }
 }
 
@@ -46,12 +48,12 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
 
   if (url.origin === self.location.origin) {
-    if (url.pathname.startsWith('/api/')) return;
+    if (url.pathname.startsWith(`${SCOPE}api/`)) return;
     if (request.mode === 'navigate') {
       event.respondWith(networkFirst(request));
       return;
     }
-    if (url.pathname.startsWith('/assets/') || SHELL.includes(url.pathname)) {
+    if (url.pathname.startsWith(`${SCOPE}assets/`) || SHELL.includes(url.pathname)) {
       event.respondWith(cacheFirst(request));
     }
     return;

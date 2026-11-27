@@ -171,7 +171,7 @@ function fetchAudio(text, lang) {
   const short = lang.split('-')[0];
   const key = `${short}|${text}`;
   if (audioCache.has(key)) return audioCache.get(key);
-  const promise = fetch('/api/tts', {
+  const promise = fetch(`${import.meta.env.BASE_URL}api/tts`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ text, lang: short }),
