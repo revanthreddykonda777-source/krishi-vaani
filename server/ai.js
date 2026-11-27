@@ -54,8 +54,56 @@ function parseJson(text) {
   }
 }
 
+const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+
+/**
+ * Looks at a photo of a damaged leaf / plant and picks the crop and problem
+ * from the same expert list. Returns the same shape as a spoken question.
+ */
+export async function diagnosePhoto({ image, mediaType, lang, cropHint }) {
+  if (!PHOTO_TYPES.includes(mediaType)) mediaType = 'image/jpeg';
+  const response = await getClient().beta.messages.create({
+    model: MODEL,
+    max_tokens: 4000,
+    betas: ['server-side-fallback-2026-07-01'],
+    fallbacks: 'default',
+    output_config: { effort: 'low' },
+    system: SYSTEM,
+    messages: [
+      {
+        role: 'user',
+        content: [
+          { type: 'image', source: { type: 'base64', media_type: mediaType, data: image } },
+          {
+            type: 'text',
+            text:
+              'This is a farmer\'s photo of a crop plant. Identify the crop and the problem you can see, using only the catalogue. ' +
+              'Use "problem": null with "confidence": "low" if the photo is unclear or the problem is not in the catalogue.' +
+              (cropHint ? `\nCrop chosen on screen: ${cropHint}` : ''),
+          },
+        ],
+      },
+    ],
+  });
+  if (response.stop_reason === 'refusal') return { status: 'help', source: 'ai', crop: null, heard: [] };
+  const parsed = parseJson(response.content.filter((b) => b.type === 'text').map((b) => b.text).join(''));
+  if (!parsed) return { status: 'help', source: 'ai', crop: null, heard: [] };
+
+  const cropId = CROPS[parsed.crop] ? parsed.crop : CROPS[cropHint] ? cropHint : null;
+  const tags = Array.isArray(parsed.symptoms) ? [...new Set(parsed.symptoms.filter((t) => TAGS[t]))] : [];
+  const problem = PROBLEM_BY_ID[parsed.problem];
+  const sure = problem && problem.crop === cropId && parsed.confidence !== 'low';
+  if (!cropId) return buildResponse({ lang, cropId: null, tags, ranked: [], source: 'ai' });
+  const ranked = rankWithChoice(cropId, tags, '', sure ? problem.id : null);
+  return buildResponse({ lang, cropId, tags, ranked, source: 'ai' });
+}
+
 export async function diagnoseWithAI({ text, lang, cropHint, attempt, extraTags = [] }) {
   const offline = () => diagnoseOffline({ text, lang, cropHint, attempt, extraTags });
+
+  // Crop-choice questions are answered from the built-in farm calendar.
+  const quick = offline();
+  if (quick.status === 'advice') return quick;
 
   let parsed;
   try {

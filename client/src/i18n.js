@@ -17,7 +17,7 @@ const T = {
     sub: 'మైక్ నొక్కి, మీ పొలంలో కనిపిస్తున్నది మీ మాటల్లో చెప్పండి.',
     example: '“మిరప ఆకులు పైకి ముడుచుకుంటున్నాయి, కింద చిన్న పురుగులు ఉన్నాయి”',
     exampleLabel: 'ఇలా చెప్పవచ్చు',
-    pickCrop: 'పంట (ఐచ్ఛికం)',
+    pickCrop: 'పంట సమస్య — మీ పంట ఎంచుకోండి',
     tapToSpeak: 'నొక్కి మాట్లాడండి',
     listening: 'వింటున్నాను…',
     tapToStop: 'చెప్పడం అయ్యాక నొక్కండి',
@@ -108,6 +108,29 @@ const T = {
     sideFoot: 'India Runs on Voice కోసం తయారు చేయబడింది · Scaler × Wispr Flow',
     cropPicked: (name) => `${name} — మీకు ఏమి కనిపిస్తోంది?`,
     cropPickedHint: 'దగ్గరగా ఉన్నది నొక్కండి — లేదా పైన మైక్ నొక్కి మీ మాటల్లో చెప్పండి.',
+    adviceKicker: 'పంట సలహా',
+    adviceAsk: 'ఏ పంట వేయాలి?',
+    adviceSeason: 'కాలం ఎంచుకోండి',
+    adviceSoil: 'మీ నేల రకం ఎంచుకోండి',
+    adviceTip: 'సూచన',
+    adviceMore: 'ఇంకో నెల లేదా నేల గురించి అడగండి',
+    helpTitle: 'క్షమించండి, ఈ ప్రశ్నకు నా దగ్గర సమాధానం లేదు. నేను వీటిలో సహాయం చేయగలను:',
+    helpItems: ['పంటకు వచ్చిన పురుగు లేదా తెగులు — ఏమి చేయాలి', 'ఏ నెలలో, ఏ కాలంలో ఏ పంట వేయాలి', 'మీ నేలకు ఏ పంటలు సరిపోతాయి', 'ఈ రోజు పిచికారీ చేయవచ్చా (వాతావరణం)'],
+    helpOther: 'ఇతర ప్రశ్నలకు కిసాన్ కాల్ సెంటర్‌కు ఉచితంగా కాల్ చేయండి.',
+    sprayCheck: 'ఈ రోజు పిచికారీ చేయవచ్చా?',
+    weatherChecking: 'వాతావరణం చూస్తున్నాను…',
+    weatherRain: 'రాబోయే 6 గంటల్లో వర్షం వచ్చే అవకాశం ఉంది — ఈ రోజు పిచికారీ చేయకండి, మందు కొట్టుకుపోతుంది.',
+    weatherWind: (s) => `గాలి ఎక్కువగా ఉంది (${s} కి.మీ/గం) — మందు పక్కకు ఎగిరిపోతుంది. గాలి తగ్గాక, ఉదయం లేదా సాయంత్రం కొట్టండి.`,
+    weatherOk: 'వాతావరణం అనుకూలంగా ఉంది — వర్షం లేదు, గాలి తక్కువ. ఉదయం లేదా సాయంత్రం పిచికారీ చేయండి.',
+    weatherHot: 'ఎండ తీవ్రంగా ఉంది — మధ్యాహ్నం పిచికారీ చేయకండి.',
+    weatherYourPlace: 'మీ ప్రాంతం',
+    weatherDefaultPlace: 'గుంటూరు (మీ ప్రాంతం దొరకలేదు)',
+    weatherFail: 'వాతావరణం తెలుసుకోలేకపోయాను. ఇంటర్నెట్ చూసి మళ్ళీ ప్రయత్నించండి.',
+    photoBtn: 'ఆకు ఫోటోతో అడగండి',
+    photoChecking: 'ఫోటో పరిశీలిస్తున్నాను…',
+    photoNoAi: 'ఫోటో పరిశీలనకు AI కీ అవసరం (ఈ ప్రోటోటైప్‌లో ఆన్ చేయలేదు). దయచేసి నష్టాన్ని మాటల్లో చెప్పండి, లేదా పంట, గుర్తు నొక్కండి.',
+    photoUnclear: 'ఫోటోలో సమస్య స్పష్టంగా కనిపించలేదు. ఆకుకు దగ్గరగా, వెలుతురులో మళ్ళీ తీయండి — లేదా మాటల్లో చెప్పండి.',
+    photoRetake: 'మళ్ళీ ఫోటో తీయండి',
     voiceSarvam: 'సర్వం AI గొంతు',
     voiceBhashini: 'భాషిణి గొంతు',
     voiceBrowser: 'బ్రౌజర్ గొంతు',
@@ -121,7 +144,7 @@ const T = {
     sub: 'माइक दबाइए और खेत में जो दिख रहा है, अपने शब्दों में बोलिए।',
     example: '“मिर्च के पत्ते ऊपर की ओर मुड़ रहे हैं, नीचे छोटे कीड़े हैं”',
     exampleLabel: 'ऐसे बोल सकते हैं',
-    pickCrop: 'फसल (वैकल्पिक)',
+    pickCrop: 'फसल की समस्या — अपनी फसल चुनें',
     tapToSpeak: 'दबाकर बोलिए',
     listening: 'सुन रहा हूँ…',
     tapToStop: 'बोलने के बाद दबाएँ',
@@ -212,6 +235,29 @@ const T = {
     sideFoot: 'India Runs on Voice के लिए बनाया गया · Scaler × Wispr Flow',
     cropPicked: (name) => `${name} — आपको क्या दिख रहा है?`,
     cropPickedHint: 'जो सबसे मिलता हो उसे दबाइए — या ऊपर माइक दबाकर अपने शब्दों में बताइए।',
+    adviceKicker: 'फसल सलाह',
+    adviceAsk: 'कौन सी फसल लगाएँ?',
+    adviceSeason: 'मौसम चुनें',
+    adviceSoil: 'अपनी मिट्टी चुनें',
+    adviceTip: 'सुझाव',
+    adviceMore: 'दूसरे महीने या मिट्टी के बारे में पूछें',
+    helpTitle: 'माफ़ कीजिए, इस सवाल का जवाब मेरे पास नहीं है। मैं इनमें मदद कर सकता हूँ:',
+    helpItems: ['फसल में कीट या रोग — क्या करें', 'किस महीने, किस मौसम में कौन सी फसल लगाएँ', 'आपकी मिट्टी के लिए कौन सी फसलें सही हैं', 'क्या आज छिड़काव कर सकते हैं (मौसम)'],
+    helpOther: 'दूसरे सवालों के लिए किसान कॉल सेंटर पर मुफ़्त कॉल करें।',
+    sprayCheck: 'क्या आज छिड़काव कर सकते हैं?',
+    weatherChecking: 'मौसम देख रहा हूँ…',
+    weatherRain: 'अगले 6 घंटों में बारिश की संभावना है — आज छिड़काव न करें, दवा बह जाएगी।',
+    weatherWind: (s) => `हवा तेज़ है (${s} किमी/घंटा) — दवा उड़ जाएगी। हवा कम होने पर सुबह या शाम छिड़कें।`,
+    weatherOk: 'मौसम ठीक है — बारिश नहीं, हवा कम। सुबह या शाम छिड़काव करें।',
+    weatherHot: 'धूप बहुत तेज़ है — दोपहर में छिड़काव न करें।',
+    weatherYourPlace: 'आपकी जगह',
+    weatherDefaultPlace: 'गुंटूर (आपकी जगह नहीं मिली)',
+    weatherFail: 'मौसम की जानकारी नहीं मिली। इंटरनेट जाँचकर फिर कोशिश करें।',
+    photoBtn: 'पत्ती की फोटो से पूछें',
+    photoChecking: 'फोटो देख रहा हूँ…',
+    photoNoAi: 'फोटो जाँच के लिए AI की ज़रूरी है (इस प्रोटोटाइप में चालू नहीं)। कृपया नुकसान बोलकर बताइए, या फसल और लक्षण दबाइए।',
+    photoUnclear: 'फोटो में समस्या साफ़ नहीं दिखी। पत्ती के पास से, रोशनी में फिर फोटो लें — या बोलकर बताइए।',
+    photoRetake: 'फिर से फोटो लें',
     voiceSarvam: 'सर्वम AI आवाज़',
     voiceBhashini: 'भाषिणी आवाज़',
     voiceBrowser: 'ब्राउज़र आवाज़',
@@ -225,7 +271,7 @@ const T = {
     sub: 'Tap the mic and say what you see in your field, in your own words.',
     example: '“My chilli leaves are curling upward and there are tiny insects under them”',
     exampleLabel: 'You can say',
-    pickCrop: 'Crop (optional)',
+    pickCrop: 'Crop problem — pick your crop',
     tapToSpeak: 'Tap and speak',
     listening: 'Listening…',
     tapToStop: 'Tap when you are done',
@@ -316,6 +362,29 @@ const T = {
     sideFoot: 'Built for India Runs on Voice · Scaler × Wispr Flow',
     cropPicked: (name) => `${name} — what do you see?`,
     cropPickedHint: 'Tap the closest one — or tap the mic above and say it in your own words.',
+    adviceKicker: 'Crop advice',
+    adviceAsk: 'Which crop should I grow?',
+    adviceSeason: 'Pick a season',
+    adviceSoil: 'Pick your soil type',
+    adviceTip: 'Tip',
+    adviceMore: 'Ask about another month or soil',
+    helpTitle: "Sorry, I don't have an answer for that. I can help with:",
+    helpItems: ['A pest or disease on your crop — what to do', 'Which crop to grow in which month or season', 'Which crops suit your soil', 'Whether you can spray today (weather)'],
+    helpOther: 'For other questions, call the Kisan Call Centre for free.',
+    sprayCheck: 'Can I spray today?',
+    weatherChecking: 'Checking the weather…',
+    weatherRain: "Rain is likely in the next 6 hours — don't spray today, it will wash off.",
+    weatherWind: (s) => `It's windy (${s} km/h) — the spray will drift. Spray when the wind drops, early morning or evening.`,
+    weatherOk: 'Good weather to spray — no rain expected and little wind. Spray in the morning or evening.',
+    weatherHot: "It's very hot — avoid spraying at midday.",
+    weatherYourPlace: 'your location',
+    weatherDefaultPlace: 'Guntur (your location was not available)',
+    weatherFail: "Couldn't get the weather. Check the internet and try again.",
+    photoBtn: 'Ask with a leaf photo',
+    photoChecking: 'Checking the photo…',
+    photoNoAi: 'Photo checking needs an AI key (not switched on in this prototype). Please describe the damage by voice, or tap your crop and a sign.',
+    photoUnclear: "I couldn't see the problem clearly. Take a closer photo of the leaf in good light — or describe it.",
+    photoRetake: 'Take another photo',
     voiceSarvam: 'Sarvam AI voice',
     voiceBhashini: 'Bhashini voice',
     voiceBrowser: 'Browser voice',
@@ -353,7 +422,29 @@ export const EXAMPLES = [
   { id: 'hi', label: 'हिंदी', text: 'कपास के पत्ते चिपचिपे हैं और सफेद मक्खी उड़ रही है' },
   { id: 'mix', label: 'Telugu + English', text: 'vari polam lo circles ga endipothundi, base lo brown hopper unnayi' },
   { id: 'en', label: 'English', text: 'My tomato has dark water soaked patches and white fungus under the leaves' },
+  { id: 'advice', label: 'తెలుగు · పంట సలహా', text: 'నల్ల రేగడి నేలలో ఖరీఫ్‌లో ఏ పంట వేయాలి?' },
 ];
+
+// The language a question is written in: Telugu script → te, Hindi
+// (Devanagari) → hi. Latin letters could be English or romanised Telugu,
+// so for those we keep the language the farmer picked.
+export function questionLanguage(text) {
+  const s = String(text || '');
+  const te = (s.match(/[ఀ-౿]/g) || []).length;
+  const hi = (s.match(/[ऀ-ॿ]/g) || []).length;
+  if (te === 0 && hi === 0) return null;
+  return te >= hi ? 'te' : 'hi';
+}
+
+// What the app says out loud for crop advice.
+export function buildAdviceSpeech(advice, tt) {
+  const names = advice.items.map((i) => i.name).join(', ');
+  return [`${advice.title}.`, `${names}.`, advice.tips[0] ? `${tt.adviceTip}: ${advice.tips[0]}` : '']
+    .filter(Boolean)
+    .join(' ');
+}
+
+export const buildHelpSpeech = (tt) => `${tt.helpTitle} ${tt.helpItems.join('. ')}. ${tt.helpOther}`;
 
 // Text for the WhatsApp share button.
 export function shareText(result, tt) {

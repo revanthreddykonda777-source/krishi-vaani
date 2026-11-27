@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { t, speechLang, buildSpeechParts, EXAMPLES } from './i18n.js';
+import { t, speechLang, buildSpeechParts, EXAMPLES, questionLanguage, buildAdviceSpeech, buildHelpSpeech } from './i18n.js';
 import {
   useListener, useMicLevel, speak, speakParts, stopSpeaking, speechInputSupported, hasVoiceFor, useVoicesReady,
   setServerVoice, prefetchSpeech,
 } from './speech.js';
 import { yesOrNo } from './yesno.js';
 import { CROP_SYMPTOM_CHIPS, TAGS, CROPS, PROBLEM_BY_ID } from '../../server/knowledge.js';
-import { diagnose, getHealth } from './api.js';
+import { diagnose, diagnosePhoto, getHealth, STATIC_SITE } from './api.js';
 import {
   loadLang, saveLang, loadHistory, addToHistory, setFollowUp, dueFollowUp, introDone, markIntroDone,
 } from './store.js';
@@ -15,14 +15,11 @@ import {
 } from './components/Parts.jsx';
 import Answer from './components/Answer.jsx';
 import { ShopCard, Intro } from './components/Overlays.jsx';
+import { AdviceStarter, AdviceCard, HelpCard, WeatherCheck, PhotoButton, PhotoCard, photoToJpeg } from './components/Extras.jsx';
 import { CheckIcon, RedoIcon, BackIcon, CropIcon, AlertIcon } from './components/Icons.jsx';
 
-const CROP_IDS = ['chilli', 'cotton', 'paddy', 'tomato'];
-const CROP_NAMES = {
-  te: { chilli: 'మిరప', cotton: 'పత్తి', paddy: 'వరి', tomato: 'టమాటా' },
-  hi: { chilli: 'मिर्च', cotton: 'कपास', paddy: 'धान', tomato: 'टमाटर' },
-  en: { chilli: 'Chilli', cotton: 'Cotton', paddy: 'Paddy', tomato: 'Tomato' },
-};
+const CROP_IDS = Object.keys(CROPS);
+
 const EMPTY_CONTEXT = { text: '', crop: null, tags: [], attempt: 0 };
 
 export default function App() {
@@ -43,6 +40,7 @@ export default function App() {
   const [followReply, setFollowReply] = useState(null);
   const [shopOpen, setShopOpen] = useState(false);
   const [introOpen, setIntroOpen] = useState(() => !introDone());
+  const [photo, setPhoto] = useState(null); // { url, status: 'checking' | 'noai' | 'unclear' }
   const failCount = useRef(0);
   const voicesReady = useVoicesReady();
 
@@ -71,10 +69,11 @@ export default function App() {
     setActiveKey(null);
   }, []);
 
+  // say(text, then, langCode): speaks in langCode (default: the chosen language)
   const say = useCallback(
-    (text, then) => {
+    (text, then, langCode) => {
       setSpeaking(true);
-      speak(text, sLang, {
+      speak(text, langCode ? speechLang(langCode) : sLang, {
         onEnd: () => {
           setSpeaking(false);
           then?.();
@@ -103,40 +102,53 @@ export default function App() {
   const startRef = useRef(() => {});
   const cancelRef = useRef(() => {});
 
+  // L = the language to answer in (the question's language).
   const handleResult = useCallback(
-    (res, usedCtx) => {
+    (res, usedCtx, L = lang) => {
       setResult(res);
-      const T = t(lang);
+      const T = t(L);
       if (res.onDevice) setNotice(T.offline);
       switch (res.status) {
         case 'need_crop':
           setPhase('ask_crop');
-          say(T.askCrop);
+          say(T.askCrop, null, L);
           break;
         case 'need_symptom':
           setPhase('ask_symptom');
-          say(T.askSymptom);
+          say(T.askSymptom, null, L);
           break;
         case 'unsure':
           setPhase('unsure');
-          say(`${T.unsureTitle}. ${T.unsureText}`);
+          say(`${T.unsureTitle}. ${T.unsureText}`, null, L);
+          break;
+        case 'advice':
+          setPhase('advice');
+          say(buildAdviceSpeech(res, T), null, L);
+          break;
+        case 'help':
+          setPhase('help');
+          say(buildHelpSpeech(T), null, L);
           break;
         case 'answer': {
           setPhase('confirm');
           // Download the answer's voice now, so it plays instantly after "yes".
-          prefetchSpeech(buildSpeechParts(res.problem, T), sLang);
+          prefetchSpeech(buildSpeechParts(res.problem, T), speechLang(L));
           const signs = res.heard.length ? res.heard.map((h) => h.label).join(', ') : usedCtx.text;
           // Ask "is this right?" out loud, then listen for "yes" / "no".
-          say(T.confirmSpeech(res.crop.name, signs), () => {
-            if (phaseRef.current === 'confirm' && speechInputSupported) startRef.current();
-          });
+          say(
+            T.confirmSpeech(res.crop.name, signs),
+            () => {
+              if (phaseRef.current === 'confirm' && speechInputSupported) startRef.current();
+            },
+            L,
+          );
           break;
         }
         default:
           setPhase('home');
       }
     },
-    [lang, sLang, say],
+    [lang, say],
   );
 
   const submit = useCallback(
@@ -152,8 +164,11 @@ export default function App() {
       };
       setCtx(next);
       setPhase('thinking');
-      const res = await diagnose({ ...next, lang });
-      handleResult(res, next);
+      // Reply in the language of the question: Telugu text → Telugu, Hindi → Hindi.
+      const L = questionLanguage(addText) ?? lang;
+      if (L !== lang) setLang(L);
+      const res = await diagnose({ ...next, lang: L });
+      handleResult(res, next, L);
     },
     [ctx, selectedCrop, lang, handleResult, quiet],
   );
@@ -271,6 +286,40 @@ export default function App() {
   const problemName = (saved) => PROBLEM_BY_ID[saved.problem.id]?.name[lang] ?? saved.problem.name;
   const cropName = (saved) => CROPS[saved.crop.id]?.name[lang] ?? saved.crop.name;
 
+  // Leaf photo → AI check (only when the server has the AI key).
+  const onPhoto = async (file) => {
+    quiet();
+    cancelRef.current();
+    setNotice('');
+    let jpeg;
+    try {
+      jpeg = await photoToJpeg(file);
+    } catch {
+      setPhoto({ url: null, status: 'unclear' });
+      setPhase('photo');
+      say(tt.photoUnclear);
+      return;
+    }
+    if (STATIC_SITE || mode !== 'ai') {
+      setPhoto({ url: jpeg.dataUrl, status: 'noai' });
+      setPhase('photo');
+      say(tt.photoNoAi);
+      return;
+    }
+    setPhoto({ url: jpeg.dataUrl, status: 'checking' });
+    setPhase('photo');
+    const res = await diagnosePhoto({ image: jpeg.base64, lang, crop: selectedCrop });
+    if (phaseRef.current !== 'photo') return; // farmer left the screen meanwhile
+    if (!res || res.status === 'help' || res.status === 'unsure') {
+      setPhoto({ url: jpeg.dataUrl, status: res ? 'unclear' : 'noai' });
+      say(res ? tt.photoUnclear : tt.photoNoAi);
+      return;
+    }
+    const photoCtx = { text: '', crop: res.crop?.id ?? selectedCrop, tags: res.heard?.map((h) => h.tag) ?? [], attempt: 1 };
+    setCtx(photoCtx);
+    handleResult(res, photoCtx);
+  };
+
   const openHistory = async (h) => {
     quiet();
     const savedCtx = {
@@ -288,7 +337,7 @@ export default function App() {
     setResult(shown);
     setPhase('answer');
   };
-  const cropChoices = CROP_IDS.map((id) => ({ id, name: CROP_NAMES[lang][id] }));
+  const cropChoices = CROP_IDS.map((id) => ({ id, name: CROPS[id].name[lang] }));
   const busy = phase === 'thinking';
 
   // ------------------------------------------------------------------ views
@@ -358,6 +407,7 @@ export default function App() {
             setShopOpen(true);
           }}
           voiceMissing={voiceMissing}
+          weather={<WeatherCheck tt={tt} onSpeak={(text) => say(text)} />}
         />
         <button className="btn primary wide sticky-cta" onClick={leave}>
           {tt.newQuestion}
@@ -393,6 +443,41 @@ export default function App() {
           <BackIcon size={18} /> {tt.back}
         </button>
       </section>
+    );
+  } else if (phase === 'advice' && result?.status === 'advice') {
+    body = (
+      <>
+        <AdviceCard
+          tt={tt}
+          lang={lang}
+          advice={result}
+          speaking={speaking}
+          onListen={() => say(buildAdviceSpeech(result, tt))}
+          onStop={quiet}
+          onAsk={(q) => submit({ addText: q, fresh: true })}
+        />
+        <button className="btn primary wide sticky-cta" onClick={leave}>
+          {tt.newQuestion}
+        </button>
+      </>
+    );
+  } else if (phase === 'help') {
+    body = (
+      <>
+        <HelpCard tt={tt} lang={lang} onAsk={(q) => submit({ addText: q, fresh: true })} />
+        <button className="btn primary wide sticky-cta" onClick={leave}>
+          {tt.newQuestion}
+        </button>
+      </>
+    );
+  } else if (phase === 'photo' && photo) {
+    body = (
+      <>
+        <PhotoCard tt={tt} photo={photo.url} status={photo.status} onPhoto={onPhoto} />
+        <button className="btn ghost wide" onClick={leave}>
+          <BackIcon size={18} /> {tt.back}
+        </button>
+      </>
     );
   } else if (phase === 'unsure') {
     body = (
@@ -496,7 +581,7 @@ export default function App() {
             />
             {selectedCrop && (
               <div className="quick-signs" key={selectedCrop}>
-                <p className="quick-title">{tt.cropPicked(CROP_NAMES[lang][selectedCrop])}</p>
+                <p className="quick-title">{tt.cropPicked(CROPS[selectedCrop].name[lang])}</p>
                 <div className="symptom-chips">
                   {CROP_SYMPTOM_CHIPS[selectedCrop].map((tag) => (
                     <button
@@ -516,6 +601,8 @@ export default function App() {
             )}
           </div>
           <TypeBox tt={tt} onSubmit={(v) => submit({ addText: v, fresh: true })} disabled={busy} />
+          <PhotoButton tt={tt} onPhoto={onPhoto} disabled={busy} />
+          <AdviceStarter tt={tt} lang={lang} onAsk={(q) => submit({ addText: q, fresh: true })} disabled={busy} />
           <Examples tt={tt} examples={EXAMPLES} onPick={(text) => submit({ addText: text, fresh: true })} disabled={busy} />
         </div>
       </section>

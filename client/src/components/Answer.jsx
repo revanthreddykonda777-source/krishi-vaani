@@ -5,7 +5,7 @@ import {
 } from './Icons.jsx';
 import { ExpertCard } from './Parts.jsx';
 
-export default function Answer({ tt, result, speaking, activeKey, onListen, onStopListen, onShop, voiceMissing }) {
+export default function Answer({ tt, result, speaking, activeKey, onListen, onStopListen, onShop, voiceMissing, weather }) {
   const { problem, crop, confidence, alternatives, heard } = result;
   const rootRef = useRef(null);
 
@@ -133,6 +133,7 @@ export default function Answer({ tt, result, speaking, activeKey, onListen, onSt
             <p>{tt.safety}</p>
           </div>
         )}
+        {problem.sprays.length > 0 && weather}
       </section>
 
       <div className="action-row">

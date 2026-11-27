@@ -1660,6 +1660,170 @@ p {
   }
 }
 
+/* ================================================================ crop advice */
+.advice-start {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 18px;
+  border-top: 1.5px solid var(--soil);
+}
+
+.advice-start-title {
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--soil);
+  margin-bottom: 4px;
+}
+
+.choice-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.choice {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 8px 14px;
+  border-radius: var(--r);
+  background: var(--paper-2);
+  color: var(--soil);
+  font-weight: 700;
+  font-size: 16px;
+  text-align: left;
+  transition: background 0.15s;
+}
+
+.choice:hover {
+  background: #e2d6c0;
+}
+
+.soil-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  flex: none;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.15);
+}
+
+.soil-black .soil-dot { background: #2b2420; }
+.soil-red .soil-dot { background: #a8452a; }
+.soil-sandy .soil-dot { background: #e2c98f; }
+.soil-clay .soil-dot { background: #8a6a52; }
+.soil-alluvial .soil-dot { background: #9b8b6e; }
+.soil-loamy .soil-dot { background: #6b4b32; }
+
+.advice-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.advice-list li {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--rule);
+  color: var(--leaf);
+}
+
+.advice-list li:last-child {
+  border-bottom: 0;
+}
+
+.advice-list li > svg {
+  flex: none;
+  margin-top: 3px;
+}
+
+.advice-list strong {
+  display: block;
+  font-size: 20px;
+  color: var(--soil);
+}
+
+.advice-note {
+  display: block;
+  font-size: 16px;
+  color: var(--soil-2);
+}
+
+.advice .answer-head::after {
+  content: none;
+}
+
+.help-list {
+  margin: 0;
+  padding-left: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 18px;
+}
+
+/* ================================================================ spray weather */
+.weather {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.weather-result {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  border-radius: var(--r);
+  padding: 14px;
+  font-weight: 700;
+}
+
+.weather-result > svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+.weather-result.ok {
+  background: var(--leaf-soft);
+  color: var(--leaf);
+}
+
+.weather-result.rain,
+.weather-result.wind {
+  background: var(--chilli-soft);
+  color: #7d2a17;
+}
+
+.weather-text {
+  font-size: 17px;
+}
+
+.weather-place {
+  font-size: 13px;
+  font-weight: 600;
+  opacity: 0.8;
+  margin-top: 4px;
+}
+
+/* ================================================================ leaf photo */
+.photo-card {
+  align-items: stretch;
+}
+
+.leaf-photo {
+  width: 100%;
+  max-height: 360px;
+  object-fit: cover;
+  border-radius: var(--r);
+  border: 1px solid var(--rule);
+}
+
 /* ================================================================ screen sizes
    Phone  (< 760px):  full-screen mobile app (the base styles above).
    Tablet (760–1099): the same layout in a centred, wider column.

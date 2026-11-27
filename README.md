@@ -65,6 +65,11 @@ Run the engine tests with `npm test`.
 6. **History and follow-up.** Every answer is saved on the phone. A week later the app asks *"Last week your chilli had thrips. Is it better now?"* To see this during a demo, open `http://localhost:3000/?followup=now`.
 
 **Also built in:**
+- **Crop advice:** ask *"జూలైలో ఏ పంట వేయాలి?"*, *"काली मिट्टी में कौन सी फसल?"* or *"Which crop should I grow this season?"*. The app suggests crops by month, season (kharif / rabi / summer) and soil type (black, red, sandy, clay, alluvial, loamy) for Andhra Pradesh and Telangana, with the sowing time and a tip.
+- **Replies in the question's language:** a question written in Telugu gets a Telugu answer, and one in Hindi gets a Hindi answer, whatever language was selected.
+- **"Can I spray today?"** On any spray answer, one tap checks the free live forecast (Open-Meteo, no key). If rain is likely in the next 6 hours or the wind is strong, the app says not to spray; otherwise it says it's a good time, in the morning or evening.
+- **Leaf photo (needs AI key):** the farmer can take a photo of the damaged leaf. With `ANTHROPIC_API_KEY` set, Claude looks at the photo and picks the problem **only from the expert list**. Without the key, the app says so honestly and offers voice or tap instead.
+- **Honest about what it doesn't know:** questions outside crops get a clear *"here's what I can help with"* and the Kisan Call Centre number.
 - **Confirm by voice:** after the repeat-back, the farmer can say *"అవును" / "हाँ" / "yes"* or *"కాదు" / "नहीं" / "no"*. No tap needed.
 - **Read-aloud highlight:** each part of the answer is highlighted while it is spoken, so slow readers can follow.
 - **Show at shop:** a big, simple card with only the medicine name and dose, to show the pesticide shopkeeper.
@@ -101,14 +106,14 @@ Try these (or type them using "or type instead"):
         │ Telugu, Hindi, English stems     │  picks ONLY from the same list
         └────────────────┬─────────────────┘
                          ▼
-          Expert knowledge base (15 problems, 4 crops)
+          Expert knowledge base (21 problems, 7 crops)
                          │
                          ▼
      Repeat-back → spoken answer (browser text-to-speech) → history
 ```
 
 - **Answers only come from a vetted list** (`server/knowledge.js`). The AI cannot invent a pesticide or a dose. It can only choose an entry ID from the list, and the server checks that ID before using it.
-- **Crops:** chilli, cotton, paddy, tomato. **Problems:** thrips, mites, leaf curl virus, fruit rot, pink bollworm, whitefly, jassids, brown planthopper, blast, stem borer, bacterial leaf blight, fruit borer, early blight, late blight, tomato leaf curl virus.
+- **Crops:** chilli, cotton, paddy, tomato, maize, groundnut, red gram. **Problems:** thrips, mites, leaf curl virus, fruit rot, pink bollworm, whitefly, jassids, brown planthopper, blast, stem borer, bacterial leaf blight, fruit borer, early blight, late blight, tomato leaf curl virus, fall armyworm, turcicum leaf blight, tikka leaf spot, tobacco caterpillar, pod borer, fusarium wilt.
 - **Handling noisy, accented and mixed input:** listening is tap-to-start (never always-on), and matching uses word stems so different Telugu endings still match. Telugu, Hindi and English keywords are checked together, so mixed sentences work. The app always repeats back what it heard. After two unclear tries it suggests typing or calling the Kisan Call Centre.
 
 ### Project layout

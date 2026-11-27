@@ -10,7 +10,7 @@
     "dev:client": "vite",
     "build": "vite build",
     "start": "node --env-file-if-exists=.env server/index.js",
-    "test": "node --test server/diagnose.test.js client/src/yesno.test.js client/src/i18n.test.js"
+    "test": "node --test server/diagnose.test.js server/advisor.test.js client/src/yesno.test.js client/src/i18n.test.js client/src/weather.test.js"
   },
   "engines": {
     "node": ">=22.9"

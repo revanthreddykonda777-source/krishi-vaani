@@ -3,7 +3,7 @@ import path from 'node:path';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { diagnoseOffline, LANGS } from './diagnose.js';
-import { aiEnabled, diagnoseWithAI } from './ai.js';
+import { aiEnabled, diagnoseWithAI, diagnosePhoto } from './ai.js';
 import { CROPS, TAGS } from './knowledge.js';
 import { ttsEnabled, ttsProvider, synthesize } from './tts.js';
 
@@ -13,13 +13,39 @@ const PORT = Number(process.env.PORT) || 3000;
 
 const app = express();
 app.disable('x-powered-by');
-app.use(express.json({ limit: '16kb' }));
+// Small JSON bodies everywhere, except photos (resized on the phone first).
+const smallJson = express.json({ limit: '16kb' });
+const photoJson = express.json({ limit: '6mb' });
+app.use((req, res, next) => (req.path === '/api/photo' ? photoJson : smallJson)(req, res, next));
+
+// Leaf photo → crop problem. Needs the AI key; without it the app tells the
+// farmer to describe the problem or tap the signs instead.
+app.post('/api/photo', async (req, res) => {
+  if (!aiEnabled()) return res.status(503).json({ error: 'Photo checking needs the AI key.' });
+  const { image, mediaType, lang, crop } = req.body ?? {};
+  if (typeof image !== 'string' || image.length < 100 || !/^[A-Za-z0-9+/=]+$/.test(image)) {
+    return res.status(400).json({ error: 'Please send a photo.' });
+  }
+  try {
+    const result = await diagnosePhoto({
+      image,
+      mediaType,
+      lang: LANGS.includes(lang) ? lang : 'te',
+      cropHint: CROPS[crop] ? crop : null,
+    });
+    res.json(result);
+  } catch (error) {
+    console.warn('[photo]', error?.message);
+    res.status(502).json({ error: 'Could not check the photo.' });
+  }
+});
 
 app.get('/api/health', (_req, res) => {
   res.json({
     ok: true,
     mode: aiEnabled() ? 'ai' : 'offline',
     voice: ttsProvider() ?? 'browser',
+    photo: aiEnabled(),
     message: aiEnabled()
       ? 'AI understanding is on (answers still come only from the expert list).'
       : 'AI key missing — running in offline expert mode. Add ANTHROPIC_API_KEY to enable AI understanding.',

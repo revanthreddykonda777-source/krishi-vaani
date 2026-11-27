@@ -9,9 +9,9 @@ const BASE = import.meta.env.BASE_URL; // "/" normally, "/krishi-vaani/" on GitH
 // every answer comes from the built-in expert list on the device.
 export const STATIC_SITE = import.meta.env.VITE_STATIC === 'true';
 
-async function fetchJson(path, options = {}) {
+async function fetchJson(path, options = {}, timeoutMs = TIMEOUT_MS) {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
     const res = await fetch(`${BASE}${path}`, { ...options, signal: controller.signal });
     if (!res.ok) throw new Error(`${path} failed: ${res.status}`);
@@ -27,6 +27,20 @@ export async function getHealth() {
     return await fetchJson('api/health');
   } catch {
     return { ok: false, mode: 'offline', voice: 'browser' };
+  }
+}
+
+/** Sends a resized leaf photo (base64 JPEG). Returns null when photo checking is not available. */
+export async function diagnosePhoto({ image, lang, crop }) {
+  if (STATIC_SITE) return null;
+  try {
+    return await fetchJson('api/photo', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ image, mediaType: 'image/jpeg', lang, crop }),
+    }, 45000);
+  } catch {
+    return null;
   }
 }
 

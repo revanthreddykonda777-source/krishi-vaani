@@ -130,7 +130,21 @@ export const WhatsAppIcon = (p) => (
   </Svg>
 );
 
-export const SproutLogo =({ size = 36 }) => (
+export const CameraIcon = (p) => (
+  <Svg {...p}>
+    <path d="M4 8h3l1.5-2.5h7L17 8h3v11H4z" />
+    <circle cx="12" cy="13" r="3.5" />
+  </Svg>
+);
+
+export const CloudIcon = (p) => (
+  <Svg {...p}>
+    <path d="M7 18h10a4 4 0 0 0 .6-7.95A5.5 5.5 0 0 0 7 9.5 4.25 4.25 0 0 0 7 18z" />
+    <path d="M9 21l1-2M13 21l1-2" />
+  </Svg>
+);
+
+export const SproutLogo = ({ size = 36 }) => (
   <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
     <rect width="64" height="64" rx="18" fill="var(--leaf)" />
     <path d="M32 50V30" stroke="var(--paper)" strokeWidth="4" strokeLinecap="round" />
@@ -171,6 +185,31 @@ export const CropIcon = ({ crop, size = 28 }) => {
         <Svg size={size}>
           <path d="M12 7.5c-4.6 0-8 3-8 6.8S7.4 21 12 21s8-2.9 8-6.7-3.4-6.8-8-6.8z" />
           <path d="M12 7.5L9.5 5M12 7.5l2.5-2.5M12 7.5V3.5M12 7.5l-3.5 1M12 7.5l3.5 1" />
+        </Svg>
+      );
+    case 'maize':
+      return (
+        <Svg size={size}>
+          <path d="M12 3c2.2 0 3.5 2.6 3.5 7.5S14.2 19 12 19s-3.5-3.6-3.5-8.5S9.8 3 12 3z" />
+          <path d="M10 7h4M9.5 10.5h5M10 14h4" />
+          <path d="M12 19v2.5M8.5 12.5C6 14 5 17 5.5 20.5c2.5-.5 4.5-2.2 5.5-4.5M15.5 12.5C18 14 19 17 18.5 20.5c-2.5-.5-4.5-2.2-5.5-4.5" />
+        </Svg>
+      );
+    case 'groundnut':
+      return (
+        <Svg size={size}>
+          <path d="M9.5 3.5c2.4 0 4 1.8 4 4 0 1.3-.7 2-.7 3s.7 1.7.7 3c0 2.3-1.6 4-4 4s-4-1.7-4-4c0-1.3.7-2 .7-3s-.7-1.7-.7-3c0-2.2 1.6-4 4-4z" />
+          <path d="M8 7.5h3M8 14h3M13.5 17.5c1 1.6 2.6 2.6 5 3" />
+        </Svg>
+      );
+    case 'redgram':
+      return (
+        <Svg size={size}>
+          <path d="M12 21V4" />
+          <path d="M12 8c-3 0-5 1.5-6 4 3 .3 5-1 6-4zM12 12c3 0 5 1.5 6 4-3 .3-5-1-6-4z" />
+          <circle cx="7" cy="17" r="1.3" />
+          <circle cx="9.5" cy="18.5" r="1.3" />
+          <circle cx="17" cy="9" r="1.3" />
         </Svg>
       );
     default:

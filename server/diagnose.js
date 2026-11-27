@@ -4,6 +4,7 @@
 // "chilli leaves ki yellow color vachindi".
 
 import { CROPS, TAGS, PROBLEMS, PROBLEM_BY_ID, CROP_SYMPTOM_CHIPS, SPRAY_LITRES_PER_ACRE } from './knowledge.js';
+import { detectAdvice, buildAdvice } from './advisor.js';
 
 export const LANGS = ['te', 'hi', 'en'];
 const MIN_SCORE_TO_ANSWER = 4;
@@ -149,11 +150,22 @@ export function buildResponse({ lang, cropId, tags, ranked, attempt = 1, source 
   };
 }
 
-export function diagnoseOffline({ text, lang = 'te', cropHint = null, attempt = 1, extraTags = [] }) {
+export function diagnoseOffline({ text, lang = 'te', cropHint = null, attempt = 1, extraTags = [], now }) {
   const clean = normalize(text);
-  const cropId = detectCrop(clean) ?? (CROPS[cropHint] ? cropHint : null);
+  const spokenCrop = detectCrop(clean);
+  const cropId = spokenCrop ?? (CROPS[cropHint] ? cropHint : null);
   const tags = [...new Set([...detectTags(clean), ...extraTags])];
   const ranked = cropId ? scoreProblems(cropId, tags, clean) : [];
+
+  // "Which crop should I grow in July / in black soil?" → crop advice,
+  // unless the farmer clearly described a crop problem.
+  const advice = extraTags.length === 0 ? detectAdvice(clean, { now }) : null;
+  const clearProblem = cropId && ranked[0] && ranked[0].score >= MIN_SCORE_TO_ANSWER;
+  if (advice && !clearProblem) return { ...buildAdvice(advice, lang), source: 'offline' };
+
+  // Nothing about crops, signs or crop choice → say what the app can help with.
+  if (!cropId && tags.length === 0) return { status: 'help', source: 'offline', crop: null, heard: [] };
+
   return buildResponse({ lang, cropId, tags, ranked, attempt });
 }
 
