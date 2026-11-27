@@ -181,6 +181,13 @@ const INTENT_KW = [
 
 const SOIL_WORDS = ['soil', 'land', 'నేల', 'మట్టి', 'భూమి', 'भूमि', 'मिट्टी', 'ज़मीन', 'जमीन'];
 
+// "In which month should I grow which crop?" → a whole-year crop calendar.
+const CALENDAR_KW = [
+  'which month', 'what month', 'which months', 'month wise', 'month by month', 'crop calendar', 'every month', 'each month',
+  'ఏ నెల', 'ఏ నెలలో', 'ఏ నెలల్లో', 'నెలల వారీగా', 'ప్రతి నెల', 'పంటల క్యాలెండర్',
+  'किस महीने', 'कौन से महीने', 'कौनसे महीने', 'किन महीनों', 'महीने के हिसाब', 'हर महीने', 'फसल कैलेंडर',
+];
+
 const LATIN = /^[\x00-\x7f]+$/;
 function has(text, kw) {
   const k = kw.toLowerCase().replace(/़/g, '');
@@ -227,6 +234,8 @@ export function detectAdvice(text, { now = new Date() } = {}) {
   const askedNow = intent && hasAny(text, NOW_KW);
 
   if (!intent && !(soil && soilWord)) return null;
+  // "Which crop in which month?" (no particular month or season named)
+  if (intent && !month && !season && hasAny(text, CALENDAR_KW)) return { calendar: true, soil, season: null, month: null };
   let usedMonth = month;
   if (month && !season) season = seasonOfMonth(month);
   if (!season && !soil) {
@@ -260,8 +269,28 @@ const TITLES = {
   },
 };
 
+const CALENDAR = {
+  title: { te: 'నెలల వారీగా పంటల క్యాలెండర్', hi: 'महीने के हिसाब से फसल कैलेंडर', en: 'Crop calendar, month by month' },
+  tip: {
+    te: 'మీ ప్రాంతంలో వర్షం, నీటి వసతిని బట్టి విత్తే సమయం కొంచెం మారవచ్చు. ఏ నెల గురించైనా అడగండి — ఉదా: "జూలైలో ఏ పంట వేయాలి?"',
+    hi: 'आपके इलाके की बारिश और पानी के हिसाब से बुवाई का समय थोड़ा बदल सकता है। किसी भी महीने के बारे में पूछें — जैसे: "जुलाई में कौन सी फसल लगाएँ?"',
+    en: 'Sowing time can shift a little with your local rain and water. Ask about any month — for example: "Which crop should I grow in July?"',
+  },
+};
+
 /** Builds the ready-to-show advice in one language. */
-export function buildAdvice({ season, soil, month }, lang) {
+export function buildAdvice({ season, soil, month, calendar }, lang) {
+  if (calendar) {
+    // One row per season: "Kharif (June – September)" → its crops.
+    const items = Object.entries(SEASONS).map(([id, s]) => {
+      const fit = soil ? s.crops.filter(([c]) => SOILS[soil].crops.includes(c)) : [];
+      const crops = (fit.length ? fit : s.crops).map(([c]) => pick(ADVICE_CROPS[c], lang)).join(', ');
+      const range = `${pick(MONTHS[s.months[0] - 1], lang)} – ${pick(MONTHS[s.months[s.months.length - 1] - 1], lang)}`;
+      return { id, name: `${pick(s.name, lang)} (${range})`, note: crops };
+    });
+    const tips = [pick(CALENDAR.tip, lang), soil && pick(SOILS[soil].tip, lang)].filter(Boolean);
+    return { status: 'advice', kind: 'calendar', season: null, soil: soil ?? null, month: null, title: pick(CALENDAR.title, lang), items, tips };
+  }
   const s = season ? SEASONS[season] : null;
   const so = soil ? SOILS[soil] : null;
   const monthName = month ? pick(MONTHS[month - 1], lang) : null;

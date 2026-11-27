@@ -62,6 +62,22 @@ test('Unrelated question → honest "here is what I can help with"', () => {
   assert.equal(ask('నమస్కారం', 'te').status, 'help');
 });
 
+test('"In which month, which crop?" → whole-year crop calendar, in the question language', () => {
+  for (const [text, lang, script] of [
+    ['ఏ నెలలో ఏ పంటలు సాగు చేయాలి?', 'te', TELUGU],
+    ['किस महीने में कौन सी फसल उगानी चाहिए?', 'hi', DEVANAGARI],
+    ['In which month, which crops do we need to cultivate?', 'en', null],
+  ]) {
+    const r = ask(text, lang);
+    assert.equal(r.status, 'advice', `${lang}: ${r.status}`);
+    assert.equal(r.kind, 'calendar', lang);
+    assert.deepEqual(r.items.map((i) => i.id), ['kharif', 'rabi', 'summer'], lang);
+    if (script) assert.ok(script.test(r.title) && script.test(r.items[0].note), `${lang} script`);
+  }
+  // A named month still gets that month's answer, not the calendar.
+  assert.equal(ask('ఏ నెలలో కాదు, జూలైలో ఏ పంట వేయాలి?', 'te').month, 7);
+});
+
 test('Every quick advice button question is understood in every language', () => {
   for (const lang of ['te', 'hi', 'en']) {
     for (const season of Object.keys(SEASONS)) {
