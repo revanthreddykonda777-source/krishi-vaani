@@ -1,0 +1,73 @@
+# Runs on GitHub's free servers on every push.
+# It does exactly what the judges will do: start the app with Docker and
+# no secret keys, then check that port 3000 shows Krishi Vaani.
+name: Check
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  tests:
+    name: Engine and language tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+
+  docker:
+    name: Starts with docker compose (no keys, no .env)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Start the app exactly like the judges
+        run: docker compose up -d --build
+
+      - name: Wait for the app on port 3000
+        run: |
+          for i in $(seq 1 60); do
+            if curl -fsS http://localhost:3000/api/health; then echo; echo "App is up"; exit 0; fi
+            sleep 2
+          done
+          echo "App did not start in time"; exit 1
+
+      - name: Main screen is the app, not a default server page
+        run: |
+          curl -fsS http://localhost:3000/ -o page.html
+          grep -q "Krishi Vaani" page.html
+          grep -q 'id="root"' page.html
+          echo "Main screen OK"
+
+      - name: A real question gets a real answer
+        run: |
+          curl -fsS -X POST http://localhost:3000/api/diagnose \
+            -H 'Content-Type: application/json' \
+            -d '{"text":"chilli leaves curling upward with tiny insects","lang":"en"}' -o answer.json
+          cat answer.json; echo
+          grep -q '"status":"answer"' answer.json
+          grep -q '"id":"chilli_thrips"' answer.json
+          echo "Diagnosis OK"
+
+      - name: Without keys, the app says so (voice falls back)
+        run: |
+          curl -fsS http://localhost:3000/api/health | grep -q '"voice":"browser"'
+          code=$(curl -s -o /dev/null -w '%{http_code}' -X POST http://localhost:3000/api/tts \
+            -H 'Content-Type: application/json' -d '{"text":"test","lang":"te"}')
+          test "$code" = "503"
+          echo "Key-missing behaviour OK"
+
+      - name: Show logs if anything failed
+        if: failure()
+        run: docker compose logs
+
+      - name: Stop
+        if: always()
+        run: docker compose down

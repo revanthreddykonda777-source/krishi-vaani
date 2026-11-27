@@ -1,0 +1,21 @@
+services:
+  krishi-vaani:
+    build: .
+    image: krishi-vaani:latest
+    container_name: krishi-vaani
+    ports:
+      - "3000:3000"
+    environment:
+      # All optional. Left empty, the app runs fully: browser voice + offline expert mode.
+      BHASHINI_USER_ID: ${BHASHINI_USER_ID:-}
+      BHASHINI_API_KEY: ${BHASHINI_API_KEY:-}
+      BHASHINI_VOICE_GENDER: ${BHASHINI_VOICE_GENDER:-female}
+      BHASHINI_PIPELINE_ID: ${BHASHINI_PIPELINE_ID:-64392f96daac500b55c543cd}
+      SARVAM_API_KEY: ${SARVAM_API_KEY:-}
+      SARVAM_TTS_MODEL: ${SARVAM_TTS_MODEL:-bulbul:v3}
+      SARVAM_SPEAKER: ${SARVAM_SPEAKER:-shubh}
+      SARVAM_PACE: ${SARVAM_PACE:-0.95}
+      TTS_PROVIDER: ${TTS_PROVIDER:-bhashini}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-claude-opus-5-5}
+    restart: unless-stopped

@@ -1,0 +1,14 @@
+node_modules/
+dist/
+
+# secrets – never upload real keys
+.env
+.env.*
+!.env.example
+
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.claude/

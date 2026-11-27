@@ -1,0 +1,518 @@
+// Krishi Vaani – offline crop knowledge base.
+//
+// This is the "expert-approved list" the app answers from. The AI (when a key
+// is present) may only pick an entry from this list; it never invents sprays.
+//
+// Doses are common recommendations from Indian state agriculture university
+// and ICAR advisories, written per litre of water and per acre (assuming about
+// 200 litres of spray solution per acre). This is prototype data: before a
+// real launch every entry must be reviewed by agriculture officers / KVKs.
+
+export const SPRAY_LITRES_PER_ACRE = 200;
+
+// ---------------------------------------------------------------------------
+// Crops
+// ---------------------------------------------------------------------------
+export const CROPS = {
+  chilli: {
+    name: { te: 'మిరప', hi: 'मिर्च', en: 'Chilli' },
+    kw: ['chilli', 'chili', 'chilly', 'mirchi', 'mirapa', 'మిరప', 'మిర్చి', 'మిరప్', 'मिर्च', 'मिर्ची'],
+  },
+  cotton: {
+    name: { te: 'పత్తి', hi: 'कपास', en: 'Cotton' },
+    kw: ['cotton', 'patti', 'pathi', 'పత్తి', 'ప్రత్తి', 'कपास', 'नरमा'],
+  },
+  paddy: {
+    name: { te: 'వరి', hi: 'धान', en: 'Paddy' },
+    kw: ['paddy', 'rice', 'vari', 'వరి', 'వడ్లు', 'ధాన్యం', 'धान', 'चावल'],
+  },
+  tomato: {
+    name: { te: 'టమాటా', hi: 'टमाटर', en: 'Tomato' },
+    kw: ['tomato', 'tamata', 'టమాటా', 'టమోటా', 'టమాట', 'టొమాటో', 'टमाटर'],
+  },
+};
+
+// ---------------------------------------------------------------------------
+// Symptom tags. Keywords are matched as substrings for Telugu / Hindi
+// (so word stems catch different endings) and as whole words for English.
+// ---------------------------------------------------------------------------
+export const TAGS = {
+  curl: {
+    label: { te: 'ఆకులు ముడుచుకోవడం', hi: 'पत्ते मुड़ना', en: 'leaves curling' },
+    kw: ['curl', 'curling', 'curled', 'crinkle', 'crinkled', 'twisted', 'ముడ', 'मुड़', 'मुड', 'सिकुड़', 'ऐंठ', 'mudu*', 'mudi*', 'mudat*', 'mudch*'],
+  },
+  curl_up: {
+    label: { te: 'పైకి ముడత', hi: 'ऊपर की ओर मुड़ना', en: 'curling upward' },
+    kw: ['upward', 'upwards', 'curl up', 'curling up', 'boat', 'పైకి', 'పడవ', 'ऊपर', 'नाव', 'paiki', 'paika', 'padava'],
+  },
+  curl_down: {
+    label: { te: 'కిందికి ముడత', hi: 'नीचे की ओर मुड़ना', en: 'curling downward' },
+    kw: ['downward', 'downwards', 'curl down', 'curling down', 'కిందికి', 'క్రిందికి', 'కిందకి', 'नीचे की ओर', 'नीचे मुड़', 'kindiki', 'krindiki', 'kindaki'],
+  },
+  insects: {
+    label: { te: 'చిన్న పురుగులు', hi: 'छोटे कीड़े', en: 'small insects' },
+    kw: ['insect', 'insects', 'bug', 'bugs', 'pest', 'tiny', 'పురుగు', 'పురుగులు', 'కీటక', 'कीड़े', 'कीड़ा', 'कीट', 'purugu*', 'purgu*'],
+  },
+  whitefly: {
+    label: { te: 'తెల్ల దోమ', hi: 'सफेद मक्खी', en: 'white flies' },
+    kw: ['whitefly', 'white fly', 'white flies', 'white insect', 'white insects', 'తెల్ల దోమ', 'తెల్లదోమ', 'తెల్ల పురుగు', 'తెల్లని పురుగు', 'सफेद मक्खी', 'सफ़ेद मक्खी', 'सफेद कीड़े', 'tella doma', 'telladoma', 'tella purugu*'],
+  },
+  green_insects: {
+    label: { te: 'పచ్చ దోమ', hi: 'हरे कीड़े (तेला)', en: 'green hoppers' },
+    kw: ['jassid', 'jassids', 'leafhopper', 'leaf hopper', 'green insect', 'green insects', 'green hopper', 'పచ్చ దోమ', 'పచ్చదోమ', 'పచ్చ పురుగు', 'हरा तेला', 'हरे कीड़े', 'जैसिड', 'pacha doma', 'pachha doma'],
+  },
+  brown_insects: {
+    label: { te: 'సుడి దోమ (గోధుమ రంగు పురుగులు)', hi: 'भूरा फुदका', en: 'brown hoppers' },
+    kw: ['planthopper', 'plant hopper', 'brown hopper', 'brown insect', 'brown insects', 'bph', 'hopper', 'సుడి దోమ', 'సుడిదోమ', 'గోధుమ', 'దోమ పోటు', 'भूरा फुदका', 'फुदका', 'भूरे कीड़े', 'sudi doma', 'sudidoma'],
+  },
+  base: {
+    label: { te: 'మొక్క అడుగున పురుగులు', hi: 'पौधे के नीचे कीड़े', en: 'insects at plant base' },
+    kw: ['base', 'bottom of the plant', 'near the water', 'మొదళ్ల', 'మొదలు', 'అడుగున', 'కుదురు', 'तने के पास', 'जड़ के पास', 'modalla*', 'adugu*'],
+  },
+  yellowing: {
+    label: { te: 'పసుపు రంగు', hi: 'पीलापन', en: 'yellowing' },
+    kw: ['yellow', 'yellowing', 'pale', 'పసుపు', 'పాలిపోయ', 'पीला', 'पीले', 'पीली', 'पीलापन', 'pasupu*'],
+  },
+  red_edges: {
+    label: { te: 'ఆకు అంచులు ఎర్రబడటం', hi: 'पत्तों के किनारे लाल', en: 'red leaf edges' },
+    kw: ['red', 'reddish', 'brick', 'ఎరుపు', 'ఎర్ర', 'ఎర్రబడ', 'लाल', 'लाली', 'erra*'],
+  },
+  spots: {
+    label: { te: 'మచ్చలు', hi: 'धब्बे', en: 'spots' },
+    kw: ['spot', 'spots', 'patch', 'patches', 'lesion', 'lesions', 'మచ్చ', 'धब्बे', 'धब्बा', 'दाग', 'macha*', 'machh*'],
+  },
+  ring_spots: {
+    label: { te: 'వలయాల మచ్చలు', hi: 'छल्लेदार धब्बे', en: 'ring-shaped spots' },
+    kw: ['ring', 'rings', 'concentric', 'target', 'వలయ', 'రింగ్', 'గుండ్రని మచ్చ', 'छल्ले', 'छल्लेदार', 'गोल धब्बे'],
+  },
+  eye_spots: {
+    label: { te: 'కన్ను ఆకారపు మచ్చలు', hi: 'आँख जैसे धब्बे', en: 'eye-shaped spots' },
+    kw: ['eye shaped', 'eye-shaped', 'spindle', 'diamond', 'grey centre', 'gray center', 'grey center', 'కన్ను', 'బూడిద', 'आंख', 'आँख', 'स्लेटी', 'धूसर'],
+  },
+  neck: {
+    label: { te: 'కంకి మెడ విరగడం', hi: 'बाली की गर्दन टूटना', en: 'neck of earhead breaking' },
+    kw: ['neck', 'neck rot', 'ear broken', 'panicle broken', 'మెడ', 'కంకి విరి', 'వెన్ను విరి', 'गर्दन', 'बाली टूट'],
+  },
+  wet_patches: {
+    label: { te: 'నీటి తడి నల్ల మచ్చలు', hi: 'गीले काले धब्बे', en: 'dark water-soaked patches' },
+    kw: ['water soaked', 'water-soaked', 'dark patch', 'dark patches', 'black patch', 'black patches', 'greasy', 'నీటి మచ్చ', 'నల్ల మచ్చ', 'నల్లని మచ్చ', 'తడి మచ్చ', 'काले धब्बे', 'गीले धब्बे', 'पानी जैसे'],
+  },
+  white_growth: {
+    label: { te: 'తెల్లని బూజు', hi: 'सफेद फफूंद', en: 'white fungal growth' },
+    kw: ['white growth', 'white powder', 'white fungus', 'fungus', 'mould', 'mold', 'బూజు', 'फफूंद', 'buju', 'boozu'],
+  },
+  sticky: {
+    label: { te: 'జిగట / నల్లని మసి', hi: 'चिपचिपापन / काली फफूंद', en: 'sticky leaves / black sooty coat' },
+    kw: ['sticky', 'honeydew', 'sooty', 'black coating', 'black mould', 'black mold', 'జిగట', 'జిగురు', 'మసి', 'నల్లని పొర', 'चिपचिप', 'कालिख', 'काली फफूंद', 'jigata*', 'jiguru'],
+  },
+  fruit: {
+    label: { te: 'కాయలపై సమస్య', hi: 'फलों में समस्या', en: 'problem on fruits/bolls' },
+    kw: ['fruit', 'fruits', 'pod', 'pods', 'boll', 'bolls', 'కాయ', 'फल', 'फली', 'टिंडे', 'टिंडा', 'kaya', 'kayalu', 'kaayalu'],
+  },
+  rot: {
+    label: { te: 'కుళ్ళిపోవడం', hi: 'सड़न', en: 'rotting' },
+    kw: ['rot', 'rotting', 'rotten', 'కుళ్ళ', 'కుళ్ల', 'కుళ్లు', 'सड़', 'सड़न', 'गल', 'kull*', 'kulli*'],
+  },
+  holes: {
+    label: { te: 'రంధ్రాలు / తొలిచిన గుర్తులు', hi: 'छेद', en: 'holes / bored' },
+    kw: ['hole', 'holes', 'bored', 'boring', 'borer', 'రంధ్ర', 'కన్నం', 'కన్నాలు', 'తొలచ', 'తొలుచు', 'తొలిచ', 'छेद', 'सुराख', 'randhra*', 'kannam*', 'kannalu', 'tolich*', 'toluch*'],
+  },
+  worm: {
+    label: { te: 'గొంగళి పురుగు', hi: 'सुंडी / इल्ली', en: 'caterpillar / worm' },
+    kw: ['worm', 'worms', 'caterpillar', 'caterpillars', 'larva', 'larvae', 'గొంగళి', 'లార్వా', 'సుంకు', 'सुंडी', 'इल्ली', 'लट', 'gongali*'],
+  },
+  pink: {
+    label: { te: 'గులాబీ రంగు పురుగు', hi: 'गुलाबी सुंडी', en: 'pink worm' },
+    kw: ['pink', 'గులాబీ', 'గులాబి', 'गुलाबी', 'gulabi'],
+  },
+  rosette: {
+    label: { te: 'పూలు విచ్చుకోకపోవడం', hi: 'फूल नहीं खिलना', en: 'flowers not opening' },
+    kw: ['rosette', 'flower not opening', 'flowers not opening', 'flowers closed', 'విచ్చుకో', 'గుడ్డి పూ', 'फूल नहीं खुल', 'फूल नहीं खिल', 'बंद फूल'],
+  },
+  dieback: {
+    label: { te: 'కొమ్మల చివర్లు ఎండిపోవడం', hi: 'टहनियाँ ऊपर से सूखना', en: 'branch tips drying' },
+    kw: ['dieback', 'die back', 'die-back', 'tips drying', 'branches drying', 'twigs drying', 'కొమ్మలు ఎండ', 'కొనలు ఎండ', 'కొమ్మ ఎండు', 'टहनियाँ सूख', 'डाल सूख'],
+  },
+  drying: {
+    label: { te: 'ఎండిపోవడం', hi: 'सूखना', en: 'drying' },
+    kw: ['dry', 'drying', 'dried', 'burnt', 'burning', 'scorched', 'ఎండి', 'ఎండు', 'మాడి', 'सूख', 'झुलस', 'जल गया', 'endi*', 'endu*', 'endipo*'],
+  },
+  round_patches: {
+    label: { te: 'పొలంలో గుండ్రని సుడులుగా ఎండటం', hi: 'खेत में गोल घेरों में सूखना', en: 'round dried patches in the field' },
+    kw: ['circle', 'circles', 'circular', 'round patch', 'round patches', 'hopper burn', 'hopperburn', 'గుండ్రంగా', 'సుడులు', 'సుడి', 'गोल घेरे', 'घेरों', 'गोल', 'gundranga', 'sudulu'],
+  },
+  dead_heart: {
+    label: { te: 'మొవ్వు ఎండిపోవడం (డెడ్ హార్ట్)', hi: 'बीच की पत्ती सूखना (डेड हार्ट)', en: 'central shoot drying (dead heart)' },
+    kw: ['dead heart', 'deadheart', 'central shoot', 'centre shoot', 'middle leaf', 'మొవ్వు', 'మధ్య ఆకు', 'డెడ్ హార్ట్', 'डेड हार्ट', 'बीच की पत्ती', 'गोभ'],
+  },
+  white_ear: {
+    label: { te: 'తెల్ల కంకి (తాలు)', hi: 'सफेद खाली बाली', en: 'white empty earheads' },
+    kw: ['white ear', 'white head', 'white heads', 'empty panicle', 'white panicle', 'chaffy', 'తెల్ల కంకి', 'తెల్ల వెన్ను', 'తాలు', 'सफेद बाली', 'खाली बाली'],
+  },
+  tip_yellow: {
+    label: { te: 'ఆకు కొన నుండి పసుపు/ఎండటం', hi: 'पत्ती के सिरे से पीला/सूखना', en: 'yellowing from leaf tips' },
+    kw: ['from the tip', 'leaf tip', 'leaf tips', 'tips', 'wavy', 'edges', 'కొన', 'అంచు', 'సిరే', 'सिरे', 'किनारे'],
+  },
+  stunted: {
+    label: { te: 'చిన్న ఆకులు, మొక్క ఎదగకపోవడం', hi: 'छोटे पत्ते, पौधा न बढ़ना', en: 'small leaves, stunted plant' },
+    kw: ['small leaves', 'stunted', 'not growing', 'short plant', 'bushy', 'చిన్న ఆకు', 'ఎదగడం లేదు', 'ఎదగట్లేదు', 'పెరగడం లేదు', 'గిడస', 'छोटे पत्ते', 'बौना', 'बढ़ नहीं', 'रुक गया', 'chinna akulu', 'edagadam ledu', 'peragadam ledu'],
+  },
+  thick_leaves: {
+    label: { te: 'ఆకులు మందంగా, మెరుస్తూ', hi: 'पत्ते मोटे और चमकीले', en: 'thick, shiny leaves' },
+    kw: ['thick', 'shiny', 'leathery', 'glossy', 'మందం', 'మెరుస్త', 'मोटे', 'चमकीले', 'चमक', 'mandam*', 'mandang*', 'merus*'],
+  },
+};
+
+// ---------------------------------------------------------------------------
+// Problems. `match` = tag weights; `kw` = direct names of the problem
+// (worth more than a single symptom). `severe` = always send to an expert.
+// Spray `wait` = approximate days to wait before harvest (confirm on label).
+// ---------------------------------------------------------------------------
+export const PROBLEMS = [
+  // ------------------------------ CHILLI ------------------------------
+  {
+    id: 'chilli_thrips',
+    crop: 'chilli',
+    name: { te: 'తామర పురుగులు (త్రిప్స్)', hi: 'थ्रिप्स (चुरड़ा कीट)', en: 'Thrips' },
+    match: { curl: 2, curl_up: 4, insects: 2, thick_leaves: -2, curl_down: -4 },
+    kw: ['thrips', 'తామర', 'త్రిప్స్', 'थ्रिप्स', 'चुरड़ा'],
+    signs: {
+      te: 'ఆకులు పడవ ఆకారంలో పైకి ముడుచుకుంటాయి. ఆకుల కింద, పూలలో చాలా చిన్న పురుగులు ఉంటాయి.',
+      hi: 'पत्ते नाव की तरह ऊपर की ओर मुड़ते हैं। पत्तों के नीचे और फूलों में बहुत छोटे कीड़े होते हैं।',
+      en: 'Leaves curl upward like a boat. Very tiny insects hide under the leaves and in flowers.',
+    },
+    steps: {
+      te: ['ఎకరానికి 10 నీలం రంగు జిగట అట్టలు పెట్టండి.', 'ఒకే మందును వరుసగా రెండు సార్లు కొట్టకండి.'],
+      hi: ['एक एकड़ में 10 नीले चिपचिपे ट्रैप लगाएँ।', 'एक ही दवा लगातार दो बार न छिड़कें।'],
+      en: ['Put 10 blue sticky traps per acre.', 'Do not spray the same chemical twice in a row.'],
+    },
+    sprays: [
+      { name: 'Fipronil 5% SC', perLitre: '2 ml', perAcre: '400 ml', wait: 7 },
+      { name: 'Spinosad 45% SC', perLitre: '0.3 ml', perAcre: '60 ml', wait: 3 },
+    ],
+    organic: { name: 'Neem oil 1500 ppm', perLitre: '5 ml', perAcre: '1 litre' },
+  },
+  {
+    id: 'chilli_mites',
+    crop: 'chilli',
+    name: { te: 'నల్లి (పసుపు మైట్)', hi: 'पीली माइट (बरूथी)', en: 'Yellow mites' },
+    match: { curl: 2, curl_down: 4, thick_leaves: 3, insects: 1, curl_up: -4 },
+    kw: ['mite', 'mites', 'నల్లి', 'మైట్', 'माइट', 'बरूथी', 'मकड़ी'],
+    signs: {
+      te: 'ఆకులు కిందికి ముడుచుకుని, మందంగా, మెరుస్తూ ఉంటాయి. పురుగులు కంటికి కనిపించనంత చిన్నవి.',
+      hi: 'पत्ते नीचे की ओर मुड़ते हैं, मोटे और चमकीले हो जाते हैं। कीट आँख से मुश्किल से दिखते हैं।',
+      en: 'Leaves curl downward and become thick and shiny. The mites are almost too small to see.',
+    },
+    steps: {
+      te: ['ఎక్కువగా దెబ్బతిన్న కొమ్మలను తుంచి నాశనం చేయండి.', 'పొలంలో తగినంత నీరు ఉంచండి — ఎండ ఒత్తిడిలో నల్లి పెరుగుతుంది.'],
+      hi: ['ज़्यादा खराब टहनियाँ तोड़कर नष्ट करें।', 'खेत में नमी बनाए रखें — सूखे में माइट बढ़ती है।'],
+      en: ['Pick off and destroy badly affected shoots.', 'Keep the field watered — mites grow fast in dry stress.'],
+    },
+    sprays: [
+      { name: 'Spiromesifen 22.9% SC', perLitre: '1 ml', perAcre: '200 ml', wait: 7 },
+      { name: 'Wettable Sulphur 80% WP', perLitre: '3 g', perAcre: '600 g', wait: null },
+    ],
+    organic: { name: 'Neem oil 1500 ppm', perLitre: '5 ml', perAcre: '1 litre' },
+  },
+  {
+    id: 'chilli_leaf_curl_virus',
+    crop: 'chilli',
+    severe: true,
+    name: { te: 'ఆకు ముడత వైరస్ తెగులు', hi: 'पत्ती मरोड़ वायरस', en: 'Leaf curl virus' },
+    match: { stunted: 5, curl: 2, whitefly: 3, yellowing: 1 },
+    kw: ['virus', 'leaf curl virus', 'వైరస్', 'ముడత తెగులు', 'वायरस', 'मरोड़'],
+    signs: {
+      te: 'ఆకులు చిన్నవిగా, ముడతలుగా, పాలిపోయి ఉంటాయి. మొక్క ఎదగదు. తెల్ల దోమ ఈ వైరస్‌ను వ్యాపింపజేస్తుంది.',
+      hi: 'पत्ते छोटे, सिकुड़े और पीले होते हैं। पौधा बढ़ता नहीं। सफेद मक्खी यह वायरस फैलाती है।',
+      en: 'Leaves become small, crinkled and pale, and the plant stops growing. Whitefly spreads this virus.',
+    },
+    steps: {
+      te: ['వైరస్‌కు మందు లేదు. సోకిన మొక్కలను వెంటనే పీకి కాల్చివేయండి.', 'తెల్ల దోమ కోసం ఎకరానికి 10 పసుపు జిగట అట్టలు పెట్టండి.', 'తెల్ల దోమను అదుపు చేయడానికి మాత్రమే పిచికారీ చేయండి.'],
+      hi: ['वायरस की कोई दवा नहीं है। संक्रमित पौधे तुरंत उखाड़कर नष्ट करें।', 'सफेद मक्खी के लिए एक एकड़ में 10 पीले चिपचिपे ट्रैप लगाएँ।', 'छिड़काव सिर्फ सफेद मक्खी रोकने के लिए करें।'],
+      en: ['There is no medicine for the virus. Pull out and destroy infected plants early.', 'Put 10 yellow sticky traps per acre for whitefly.', 'Spray only to control the whitefly that spreads it.'],
+    },
+    sprays: [
+      { name: 'Diafenthiuron 50% WP', perLitre: '1.2 g', perAcre: '240 g', wait: null },
+    ],
+    organic: { name: 'Neem oil 1500 ppm', perLitre: '5 ml', perAcre: '1 litre' },
+  },
+  {
+    id: 'chilli_fruit_rot',
+    crop: 'chilli',
+    name: { te: 'కాయ కుళ్ళు, కొమ్మ ఎండు తెగులు', hi: 'फल सड़न और टहनी सूखना (एन्थ्रेक्नोज)', en: 'Fruit rot and die-back (anthracnose)' },
+    match: { fruit: 2, rot: 4, spots: 2, dieback: 4, drying: 1, wet_patches: 1 },
+    kw: ['anthracnose', 'fruit rot', 'కాయ కుళ్ళు', 'కాయ కుళ్లు', 'ఎన్త్రాక్నోస్', 'एन्थ्रेक्नोज', 'फल सड़न'],
+    signs: {
+      te: 'కాయలపై నల్లని లోతైన మచ్చలు వచ్చి కుళ్ళిపోతాయి. కొమ్మల చివర్లు పై నుండి కిందికి ఎండిపోతాయి.',
+      hi: 'फलों पर काले धँसे हुए धब्बे बनते हैं और फल सड़ते हैं। टहनियाँ ऊपर से नीचे सूखती हैं।',
+      en: 'Dark sunken spots appear on fruits and they rot. Branch tips dry from the top down.',
+    },
+    steps: {
+      te: ['కుళ్ళిన కాయలు, ఎండిన కొమ్మలను ఏరి పొలం బయట నాశనం చేయండి.', 'పొలంలో నీరు నిలవకుండా చూడండి.'],
+      hi: ['सड़े फल और सूखी टहनियाँ इकट्ठा करके खेत के बाहर नष्ट करें।', 'खेत में पानी जमा न होने दें।'],
+      en: ['Collect rotten fruits and dried twigs and destroy them outside the field.', 'Do not let water stand in the field.'],
+    },
+    sprays: [
+      { name: 'Azoxystrobin 23% SC', perLitre: '1 ml', perAcre: '200 ml', wait: 5 },
+      { name: 'Propiconazole 25% EC', perLitre: '1 ml', perAcre: '200 ml', wait: 10 },
+    ],
+    organic: null,
+  },
+
+  // ------------------------------ COTTON ------------------------------
+  {
+    id: 'cotton_pink_bollworm',
+    crop: 'cotton',
+    name: { te: 'గులాబీ రంగు పురుగు', hi: 'गुलाबी सुंडी', en: 'Pink bollworm' },
+    match: { pink: 5, rosette: 4, fruit: 2, holes: 3, worm: 2, rot: 1 },
+    kw: ['pink bollworm', 'bollworm', 'గులాబీ రంగు పురుగు', 'గులాబీ పురుగు', 'गुलाबी सुंडी', 'गुलाबी इल्ली'],
+    signs: {
+      te: 'పూలు గులాబీ మొగ్గలా ముడుచుకుని విచ్చుకోవు. కాయల లోపల గులాబీ రంగు పురుగులు ఉండి దూదిని, గింజలను పాడుచేస్తాయి.',
+      hi: 'फूल गुलाब की कली की तरह बंद रहते हैं। टिंडों के अंदर गुलाबी सुंडी रुई और बीज खराब करती है।',
+      en: 'Flowers stay twisted shut like a rose bud. Pink larvae inside the bolls damage the lint and seeds.',
+    },
+    steps: {
+      te: ['ఎకరానికి 4 లింగాకర్షక బుట్టలు పెట్టి పురుగును గమనించండి.', 'ముడుచుకున్న పూలు, దెబ్బతిన్న కాయలు ఏరి నాశనం చేయండి.', 'పంట తర్వాత పత్తి కట్టెలను పొలంలో ఉంచకండి.'],
+      hi: ['निगरानी के लिए एक एकड़ में 4 फेरोमोन ट्रैप लगाएँ।', 'बंद फूल और खराब टिंडे तोड़कर नष्ट करें।', 'फसल के बाद कपास की लकड़ियाँ खेत में न छोड़ें।'],
+      en: ['Put 4 pheromone traps per acre to watch the moths.', 'Pick and destroy twisted flowers and damaged bolls.', 'After harvest, do not leave cotton stalks in the field.'],
+    },
+    sprays: [
+      { name: 'Emamectin benzoate 5% SG', perLitre: '0.4 g', perAcre: '80 g', wait: null },
+      { name: 'Profenofos 50% EC', perLitre: '2 ml', perAcre: '400 ml', wait: null },
+    ],
+    organic: null,
+  },
+  {
+    id: 'cotton_whitefly',
+    crop: 'cotton',
+    name: { te: 'తెల్ల దోమ', hi: 'सफेद मक्खी', en: 'Whitefly' },
+    match: { whitefly: 5, sticky: 4, yellowing: 2, insects: 1 },
+    kw: ['whitefly', 'white fly', 'తెల్ల దోమ', 'తెల్లదోమ', 'सफेद मक्खी'],
+    signs: {
+      te: 'ఆకుల కింద తెల్లని చిన్న ఈగలు ఎగురుతాయి. ఆకులు జిగటగా మారి, నల్లని మసి పొర వస్తుంది, ఆకులు పసుపు రంగుకు మారుతాయి.',
+      hi: 'पत्तों के नीचे छोटी सफेद मक्खियाँ उड़ती हैं। पत्ते चिपचिपे होकर काले पड़ते हैं और पीले हो जाते हैं।',
+      en: 'Tiny white flies rise from under the leaves. Leaves turn sticky, get a black sooty coat and turn yellow.',
+    },
+    steps: {
+      te: ['ఎకరానికి 10 పసుపు జిగట అట్టలు పెట్టండి.', 'సింథటిక్ పైరిథ్రాయిడ్ మందులు కొట్టకండి — అవి తెల్ల దోమను ఇంకా పెంచుతాయి.'],
+      hi: ['एक एकड़ में 10 पीले चिपचिपे ट्रैप लगाएँ।', 'सिंथेटिक पाइरेथ्रॉइड दवाएँ न छिड़कें — इनसे सफेद मक्खी और बढ़ती है।'],
+      en: ['Put 10 yellow sticky traps per acre.', 'Avoid synthetic pyrethroid sprays — they make whitefly worse.'],
+    },
+    sprays: [
+      { name: 'Flonicamid 50% WG', perLitre: '0.3 g', perAcre: '60 g', wait: null },
+      { name: 'Diafenthiuron 50% WP', perLitre: '1.2 g', perAcre: '240 g', wait: null },
+    ],
+    organic: { name: 'Neem oil 1500 ppm', perLitre: '5 ml', perAcre: '1 litre' },
+  },
+  {
+    id: 'cotton_jassid',
+    crop: 'cotton',
+    name: { te: 'పచ్చ దోమ (జాసిడ్)', hi: 'हरा तेला (जैसिड)', en: 'Jassids (leafhoppers)' },
+    match: { green_insects: 5, red_edges: 4, curl_down: 2, curl: 1, yellowing: 1, insects: 1 },
+    kw: ['jassid', 'jassids', 'leafhopper', 'పచ్చ దోమ', 'పచ్చదోమ', 'జాసిడ్', 'हरा तेला', 'जैसिड'],
+    signs: {
+      te: 'ఆకు అంచులు మొదట పసుపుగా, తర్వాత ఎర్రగా మారి కిందికి ముడుచుకుంటాయి. ఆకుల కింద పచ్చని చిన్న పురుగులు పక్కకి నడుస్తాయి.',
+      hi: 'पत्तों के किनारे पहले पीले फिर लाल होकर नीचे मुड़ते हैं। पत्तों के नीचे छोटे हरे कीड़े तिरछे चलते हैं।',
+      en: 'Leaf edges turn yellow, then red, and cup downward. Small green insects walk sideways under the leaves.',
+    },
+    steps: {
+      te: ['ఆకుకు 2 కంటే ఎక్కువ పురుగులు కనిపిస్తేనే మందు కొట్టండి.', 'అవసరానికి మించి యూరియా వేయకండి.'],
+      hi: ['प्रति पत्ती 2 से ज़्यादा कीड़े दिखें तभी छिड़काव करें।', 'ज़रूरत से ज़्यादा यूरिया न डालें।'],
+      en: ['Spray only if you see more than 2 insects per leaf.', 'Do not add more urea than needed.'],
+    },
+    sprays: [
+      { name: 'Flonicamid 50% WG', perLitre: '0.3 g', perAcre: '60 g', wait: null },
+      { name: 'Thiamethoxam 25% WG', perLitre: '0.2 g', perAcre: '40 g', wait: null },
+    ],
+    organic: { name: 'Neem oil 1500 ppm', perLitre: '5 ml', perAcre: '1 litre' },
+  },
+
+  // ------------------------------ PADDY ------------------------------
+  {
+    id: 'paddy_bph',
+    crop: 'paddy',
+    name: { te: 'సుడి దోమ (దోమ పోటు)', hi: 'भूरा फुदका (BPH)', en: 'Brown planthopper (hopper burn)' },
+    match: { brown_insects: 5, round_patches: 4, base: 3, drying: 2, insects: 1 },
+    kw: ['brown planthopper', 'planthopper', 'bph', 'hopper burn', 'సుడి దోమ', 'సుడిదోమ', 'దోమ పోటు', 'भूरा फुदका'],
+    signs: {
+      te: 'పొలంలో గుండ్రని సుడులుగా మొక్కలు ఎండి కాలిపోయినట్లు కనిపిస్తాయి. మొక్కల మొదళ్ల దగ్గర నీటి పైన గోధుమ రంగు పురుగులు గుంపులుగా ఉంటాయి.',
+      hi: 'खेत में गोल घेरों में पौधे जले हुए जैसे सूखते हैं। पौधों के तने के पास पानी के ऊपर भूरे कीड़े झुंड में होते हैं।',
+      en: 'Plants dry in round patches as if burnt. Brown insects crowd at the base of the plants, just above the water.',
+    },
+    steps: {
+      te: ['3–4 రోజులు పొలంలో నీరు తీసివేయండి.', 'ప్రతి 2 మీటర్లకు ఒక కాలిబాట (పాయ) తీయండి.', 'అదనపు యూరియా ఆపండి. మందును మొక్కల మొదళ్లకు తగిలేలా కొట్టండి.'],
+      hi: ['3–4 दिन खेत से पानी निकाल दें।', 'हर 2 मीटर पर पैदल रास्ता बनाएँ ताकि हवा लगे।', 'अतिरिक्त यूरिया बंद करें। दवा पौधों के तने पर छिड़कें।'],
+      en: ['Drain the field for 3–4 days.', 'Make walking alleys every 2 metres so air reaches the base.', 'Stop extra urea. Spray at the base of the plants, not on top.'],
+    },
+    sprays: [
+      { name: 'Pymetrozine 50% WG', perLitre: '0.6 g', perAcre: '120 g', wait: null },
+      { name: 'Dinotefuran 20% SG', perLitre: '0.4 g', perAcre: '80 g', wait: null },
+    ],
+    organic: null,
+  },
+  {
+    id: 'paddy_blast',
+    crop: 'paddy',
+    name: { te: 'అగ్గి తెగులు', hi: 'ब्लास्ट (झोंका रोग)', en: 'Blast' },
+    match: { eye_spots: 5, neck: 4, spots: 2, drying: 1 },
+    kw: ['blast', 'అగ్గి తెగులు', 'అగ్గి', 'ब्लास्ट', 'झोंका'],
+    signs: {
+      te: 'ఆకులపై కన్ను ఆకారంలో, మధ్యలో బూడిద రంగు, అంచులు గోధుమ రంగు మచ్చలు వస్తాయి. కంకి మెడ నల్లబడి విరిగిపోతుంది.',
+      hi: 'पत्तों पर आँख जैसे धब्बे बनते हैं — बीच में स्लेटी, किनारे भूरे। बाली की गर्दन काली होकर टूट जाती है।',
+      en: 'Eye-shaped spots with a grey centre and brown edge appear on leaves. The neck of the earhead turns black and breaks.',
+    },
+    steps: {
+      te: ['నత్రజని (యూరియా) ఎక్కువగా వేయకండి.', 'మబ్బు, మంచు వాతావరణంలో పొలాన్ని తరచూ పరిశీలించండి.'],
+      hi: ['नाइट्रोजन (यूरिया) ज़्यादा न डालें।', 'बादल और ओस वाले मौसम में खेत बार-बार देखें।'],
+      en: ['Do not over-apply nitrogen (urea).', 'Check the field often in cloudy, dewy weather.'],
+    },
+    sprays: [
+      { name: 'Tricyclazole 75% WP', perLitre: '0.6 g', perAcre: '120 g', wait: null },
+      { name: 'Isoprothiolane 40% EC', perLitre: '1.5 ml', perAcre: '300 ml', wait: null },
+    ],
+    organic: null,
+  },
+  {
+    id: 'paddy_stem_borer',
+    crop: 'paddy',
+    name: { te: 'కాండం తొలుచు పురుగు', hi: 'तना छेदक', en: 'Stem borer' },
+    match: { dead_heart: 5, white_ear: 5, holes: 2, worm: 2, drying: 1 },
+    kw: ['stem borer', 'కాండం తొలుచు', 'కాండం తొలిచే', 'तना छेदक'],
+    signs: {
+      te: 'పిలక దశలో మధ్య ఆకు (మొవ్వు) ఎండిపోతుంది — లాగితే సులభంగా వస్తుంది. కంకి దశలో తెల్లని తాలు కంకులు వస్తాయి.',
+      hi: 'कल्ले की अवस्था में बीच की पत्ती सूख जाती है और खींचने पर निकल आती है। बाली की अवस्था में सफेद खाली बालियाँ आती हैं।',
+      en: 'At tillering the central shoot dries and pulls out easily (dead heart). At earhead stage, white empty earheads appear.',
+    },
+    steps: {
+      te: ['ఎకరానికి 4 లింగాకర్షక బుట్టలు పెట్టండి.', 'నాట్లకు ముందు నారు కొనలు తుంచి గుడ్ల సముదాయాలను నాశనం చేయండి.'],
+      hi: ['एक एकड़ में 4 फेरोमोन ट्रैप लगाएँ।', 'रोपाई से पहले पौध के सिरे काटकर अंडों के झुंड नष्ट करें।'],
+      en: ['Put 4 pheromone traps per acre.', 'Before transplanting, clip seedling tips to remove egg masses.'],
+    },
+    sprays: [
+      { name: 'Chlorantraniliprole 18.5% SC', perLitre: '0.3 ml', perAcre: '60 ml', wait: null },
+      { name: 'Cartap hydrochloride 4% G (granules)', perLitre: null, perAcre: '8 kg', wait: null },
+    ],
+    organic: null,
+  },
+  {
+    id: 'paddy_blb',
+    crop: 'paddy',
+    severe: true,
+    name: { te: 'ఎండాకు తెగులు (బాక్టీరియా)', hi: 'जीवाणु झुलसा रोग', en: 'Bacterial leaf blight' },
+    match: { tip_yellow: 5, yellowing: 2, drying: 2 },
+    kw: ['bacterial leaf blight', 'blight', 'blb', 'ఎండాకు తెగులు', 'ఎండాకు', 'झुलसा'],
+    signs: {
+      te: 'ఆకు కొన నుండి అంచుల వెంబడి పసుపు రంగు అలలుగా కిందికి ఎండిపోతుంది. ఉదయం ఆకులపై పసుపు బిందువులు కనిపించవచ్చు.',
+      hi: 'पत्ती के सिरे से किनारों के साथ लहरदार पीलापन नीचे की ओर बढ़ता है और पत्ती सूखती है।',
+      en: 'Yellow wavy drying starts at the leaf tip and moves down along the edges. Yellow droplets may show in the morning.',
+    },
+    steps: {
+      te: ['ఈ తెగులుకు నమ్మదగిన పిచికారీ మందు లేదు.', 'పొలంలో నీరు తీసి, కొన్ని రోజులు ఆరనివ్వండి.', 'యూరియా వేయడం ఆపండి. తెగులు పొలం నుండి నీరు మీ పొలంలోకి రానివ్వకండి.'],
+      hi: ['इस रोग की कोई भरोसेमंद छिड़काव दवा नहीं है।', 'खेत से पानी निकालें और कुछ दिन सूखने दें।', 'यूरिया बंद करें। रोगी खेत का पानी अपने खेत में न आने दें।'],
+      en: ['There is no reliable spray for this disease.', 'Drain the field and let it dry for a few days.', 'Stop urea. Do not let water flow in from infected fields.'],
+    },
+    sprays: [],
+    organic: null,
+  },
+
+  // ------------------------------ TOMATO ------------------------------
+  {
+    id: 'tomato_fruit_borer',
+    crop: 'tomato',
+    name: { te: 'కాయ తొలుచు పురుగు', hi: 'फल छेदक', en: 'Fruit borer' },
+    match: { fruit: 2, holes: 5, worm: 3, rot: 1 },
+    kw: ['fruit borer', 'helicoverpa', 'కాయ తొలుచు', 'కాయ తొలిచే', 'फल छेदक'],
+    signs: {
+      te: 'కాయలకు గుండ్రని రంధ్రాలు ఉంటాయి. పచ్చని గొంగళి పురుగు సగం శరీరం కాయ లోపల, సగం బయట ఉంటుంది.',
+      hi: 'फलों में गोल छेद होते हैं। हरी सुंडी आधी फल के अंदर और आधी बाहर दिखती है।',
+      en: 'Fruits have round holes. A green caterpillar sits with half its body inside the fruit.',
+    },
+    steps: {
+      te: ['తొలిచిన కాయలు ఏరి నాశనం చేయండి.', 'ఎకరానికి 4 లింగాకర్షక బుట్టలు పెట్టండి.', 'పొలం చుట్టూ బంతి మొక్కలను ఎర పంటగా వేయండి.'],
+      hi: ['छेद वाले फल तोड़कर नष्ट करें।', 'एक एकड़ में 4 फेरोमोन ट्रैप लगाएँ।', 'खेत के चारों ओर गेंदे को फँसाऊ फसल के रूप में लगाएँ।'],
+      en: ['Pick and destroy bored fruits.', 'Put 4 pheromone traps per acre.', 'Grow marigold around the field as a trap crop.'],
+    },
+    sprays: [
+      { name: 'Chlorantraniliprole 18.5% SC', perLitre: '0.3 ml', perAcre: '60 ml', wait: 3 },
+      { name: 'Emamectin benzoate 5% SG', perLitre: '0.4 g', perAcre: '80 g', wait: 5 },
+    ],
+    organic: { name: 'NSKE 5% (neem seed kernel extract)', perLitre: '50 ml', perAcre: '10 litres' },
+  },
+  {
+    id: 'tomato_early_blight',
+    crop: 'tomato',
+    name: { te: 'ఆకు మచ్చ తెగులు (ఎర్లీ బ్లైట్)', hi: 'अगेती झुलसा', en: 'Early blight' },
+    match: { ring_spots: 5, spots: 2, yellowing: 1, drying: 1 },
+    kw: ['early blight', 'ఎర్లీ బ్లైట్', 'ఆకు మచ్చ తెగులు', 'अगेती झुलसा'],
+    signs: {
+      te: 'కింది పాత ఆకులపై గోధుమ రంగులో వలయాలు వలయాలుగా (గురి గుర్తులా) మచ్చలు వస్తాయి. చుట్టూ ఆకు పసుపుగా మారుతుంది.',
+      hi: 'नीचे के पुराने पत्तों पर भूरे छल्लेदार (निशाने जैसे) धब्बे बनते हैं, आसपास पत्ता पीला हो जाता है।',
+      en: 'Brown spots with rings like a target appear on the older lower leaves, with yellowing around them.',
+    },
+    steps: {
+      te: ['మచ్చలున్న కింది ఆకులను తీసివేయండి.', 'పైనుండి నీరు చల్లకండి — మొదళ్లకు మాత్రమే పెట్టండి.'],
+      hi: ['धब्बे वाले नीचे के पत्ते हटा दें।', 'ऊपर से पानी न डालें — सिर्फ जड़ों में दें।'],
+      en: ['Remove the spotted lower leaves.', 'Do not water from above — water only at the roots.'],
+    },
+    sprays: [
+      { name: 'Mancozeb 75% WP', perLitre: '2.5 g', perAcre: '500 g', wait: 5 },
+      { name: 'Azoxystrobin 23% SC', perLitre: '1 ml', perAcre: '200 ml', wait: 5 },
+    ],
+    organic: null,
+  },
+  {
+    id: 'tomato_late_blight',
+    crop: 'tomato',
+    severe: true,
+    name: { te: 'ఆకు ఎండు తెగులు (లేట్ బ్లైట్)', hi: 'पछेती झुलसा', en: 'Late blight' },
+    match: { wet_patches: 5, white_growth: 4, rot: 1, drying: 1, spots: 1 },
+    kw: ['late blight', 'లేట్ బ్లైట్', 'ఆకు ఎండు తెగులు', 'पछेती झुलसा'],
+    signs: {
+      te: 'ఆకులపై, కాయలపై నీటిలో నానినట్లు నల్లని పెద్ద మచ్చలు వస్తాయి. ఆకు కింద తెల్లని బూజు ఉంటుంది. చల్లని, తడి వాతావరణంలో వేగంగా వ్యాపిస్తుంది.',
+      hi: 'पत्तों और फलों पर पानी से भीगे जैसे बड़े काले धब्बे बनते हैं, पत्ती के नीचे सफेद फफूंद होती है। ठंडे, गीले मौसम में तेज़ी से फैलता है।',
+      en: 'Large dark water-soaked patches on leaves and fruits, with white growth underneath. Spreads very fast in cool, wet weather.',
+    },
+    steps: {
+      te: ['సోకిన మొక్కలను వెంటనే తీసి పొలం బయట నాశనం చేయండి.', 'ఈ తెగులు 2–3 రోజుల్లో పొలమంతా పాకుతుంది — ఈ రోజే నిపుణుడిని సంప్రదించండి.'],
+      hi: ['संक्रमित पौधे तुरंत हटाकर खेत के बाहर नष्ट करें।', 'यह रोग 2–3 दिन में पूरे खेत में फैल सकता है — आज ही विशेषज्ञ से बात करें।'],
+      en: ['Remove infected plants at once and destroy them outside the field.', 'This can spread across the field in 2–3 days — talk to an expert today.'],
+    },
+    sprays: [
+      { name: 'Metalaxyl 8% + Mancozeb 64% WP', perLitre: '2.5 g', perAcre: '500 g', wait: 7 },
+    ],
+    organic: null,
+  },
+  {
+    id: 'tomato_leaf_curl_virus',
+    crop: 'tomato',
+    severe: true,
+    name: { te: 'ఆకు ముడత వైరస్ తెగులు', hi: 'पत्ती मरोड़ वायरस', en: 'Leaf curl virus' },
+    match: { stunted: 5, curl: 2, whitefly: 3, yellowing: 1 },
+    kw: ['virus', 'leaf curl virus', 'వైరస్', 'ముడత తెగులు', 'वायरस', 'मरोड़'],
+    signs: {
+      te: 'ఆకులు చిన్నవిగా, పైకి ముడుచుకుని, పసుపు అంచులతో ఉంటాయి. మొక్క పొట్టిగా గుబురుగా ఉండి కాయలు కాయదు. తెల్ల దోమ వ్యాపింపజేస్తుంది.',
+      hi: 'पत्ते छोटे, ऊपर की ओर मुड़े और पीले किनारों वाले होते हैं। पौधा बौना और झाड़ीदार होकर फल नहीं देता। सफेद मक्खी फैलाती है।',
+      en: 'Leaves are small, cupped upward with yellow edges. The plant stays short and bushy and sets little fruit. Whitefly spreads it.',
+    },
+    steps: {
+      te: ['వైరస్‌కు మందు లేదు. సోకిన మొక్కలను వెంటనే పీకి నాశనం చేయండి.', 'ఎకరానికి 10 పసుపు జిగట అట్టలు పెట్టండి.', 'తెల్ల దోమను అదుపు చేయడానికి మాత్రమే పిచికారీ చేయండి.'],
+      hi: ['वायरस की कोई दवा नहीं है। संक्रमित पौधे तुरंत उखाड़कर नष्ट करें।', 'एक एकड़ में 10 पीले चिपचिपे ट्रैप लगाएँ।', 'छिड़काव सिर्फ सफेद मक्खी रोकने के लिए करें।'],
+      en: ['There is no medicine for the virus. Pull out and destroy infected plants early.', 'Put 10 yellow sticky traps per acre.', 'Spray only to control the whitefly that spreads it.'],
+    },
+    sprays: [
+      { name: 'Diafenthiuron 50% WP', perLitre: '1.2 g', perAcre: '240 g', wait: null },
+    ],
+    organic: { name: 'Neem oil 1500 ppm', perLitre: '5 ml', perAcre: '1 litre' },
+  },
+];
+
+// Symptom chips the app offers per crop when it needs to ask a follow-up.
+// Each chip on its own (with the crop) is enough to reach an answer.
+export const CROP_SYMPTOM_CHIPS = {
+  chilli: ['curl_up', 'curl_down', 'stunted', 'rot', 'dieback'],
+  cotton: ['pink', 'whitefly', 'red_edges', 'sticky', 'rosette'],
+  paddy: ['round_patches', 'eye_spots', 'dead_heart', 'white_ear', 'tip_yellow'],
+  tomato: ['holes', 'ring_spots', 'wet_patches', 'white_growth', 'stunted'],
+};
+
+export const PROBLEM_BY_ID = Object.fromEntries(PROBLEMS.map((p) => [p.id, p]));

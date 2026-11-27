@@ -1,0 +1,6 @@
+# Keep Unix line endings in the repository and on checkout, so Docker files
+# and scripts behave the same on Windows, macOS and Linux.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.ico binary
