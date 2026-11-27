@@ -212,6 +212,66 @@ export const CropIcon = ({ crop, size = 28 }) => {
           <circle cx="17" cy="9" r="1.3" />
         </Svg>
       );
+    case 'brinjal':
+      return (
+        <Svg size={size}>
+          <path d="M14.5 7.5c3 1.5 4.5 4.5 3.8 8-.8 3.6-4.2 5.6-7.6 4.8-3.6-.8-5.4-4.4-4.2-7.6.9-2.3 2.8-3.5 4.6-4.3 1.2-.5 2.3-1.3 3.4-.9z" />
+          <path d="M14.5 7.5c-.6-1.8-.2-3.4 1-4.5M12.2 8.3c.8-1.6 2.6-2 4.3-1.3 1.6.6 2.4 2 2.3 3.5" />
+        </Svg>
+      );
+    case 'onion':
+      return (
+        <Svg size={size}>
+          <path d="M12 8c-4 2.5-6.5 5.3-6.5 8.2 0 3 2.9 4.8 6.5 4.8s6.5-1.8 6.5-4.8C18.5 13.3 16 10.5 12 8z" />
+          <path d="M12 8V3M12 8c-1 2.6-1.4 6.5-.6 13M12 8c1 2.6 1.4 6.5.6 13M9.5 21l-.5 1M14.5 21l.5 1" />
+        </Svg>
+      );
+    case 'bengalgram':
+    case 'blackgram':
+    case 'greengram':
+      return (
+        <Svg size={size}>
+          <path d="M5 17c1.5-6 6.5-11 14-12-.8 7.5-6 12.5-12 14" />
+          <circle cx="10" cy="14" r="1.6" />
+          <circle cx="13" cy="11" r="1.6" />
+          <circle cx="16" cy="8" r="1.4" />
+          <path d="M5 17l-1.5 3" />
+        </Svg>
+      );
+    case 'sesame':
+      return (
+        <Svg size={size}>
+          <path d="M12 21V3" />
+          <path d="M12 7c-2.2-.2-3.5 1-3.8 3.2 2.2.2 3.5-1 3.8-3.2zM12 11c2.2-.2 3.5 1 3.8 3.2-2.2.2-3.5-1-3.8-3.2zM12 15c-2.2-.2-3.5 1-3.8 3.2 2.2.2 3.5-1 3.8-3.2z" />
+        </Svg>
+      );
+    case 'sunflower':
+      return (
+        <Svg size={size}>
+          <circle cx="12" cy="9" r="3" />
+          <path d="M12 3v1.5M12 13.5V15M6 9h1.5M16.5 9H18M7.8 4.8l1 1M15.2 12.2l1 1M7.8 13.2l1-1M15.2 5.8l1-1" />
+          <path d="M12 15v6M12 18c-2 0-3.5-1-4-2.5 2 0 3.5.8 4 2.5z" />
+        </Svg>
+      );
+    case 'jowar':
+      return (
+        <Svg size={size}>
+          <path d="M12 21v-9" />
+          <circle cx="12" cy="5" r="1.4" />
+          <circle cx="10" cy="7.5" r="1.4" />
+          <circle cx="14" cy="7.5" r="1.4" />
+          <circle cx="12" cy="10" r="1.4" />
+          <path d="M12 16c-3 0-5-1.5-6-4 3 0 5 1.5 6 4zM12 18c2.5-.3 4.3-1.8 5-4-2.5.2-4.3 1.6-5 4z" />
+        </Svg>
+      );
+    case 'sugarcane':
+      return (
+        <Svg size={size}>
+          <path d="M9 21V7M15 21V9" />
+          <path d="M7.5 11h3M7.5 15.5h3M13.5 13h3M13.5 17.5h3" />
+          <path d="M9 7c-1.5-2-3.5-3-6-3 1 2.2 3 3.4 6 3zM9 7c1-2.3 2.7-3.6 5-4-.6 2.4-2.3 3.7-5 4zM15 9c1.5-2 3.5-3 6-3-1 2.2-3 3.4-6 3z" />
+        </Svg>
+      );
     default:
       return <LeafIcon size={size} />;
   }

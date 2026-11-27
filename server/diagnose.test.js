@@ -86,3 +86,31 @@ test('Knowledge base is complete in every language', () => {
   }
   for (const tags of Object.values(CROP_SYMPTOM_CHIPS)) for (const t of tags) assert.ok(TAGS[t], t);
 });
+
+test('New crops (brinjal, onion, pulses, oilseeds, jowar, sugarcane) are understood in every language', () => {
+  const cases = [
+    ['వంకాయ కాయలకు రంధ్రాలు, కొమ్మలు ఎండుతున్నాయి', 'te', 'brinjal_fruit_borer'],
+    ['बैंगन के फल में छेद', 'hi', 'brinjal_fruit_borer'],
+    ['onion leaves have silvery streaks', 'en', 'onion_thrips'],
+    ['प्याज़ के पत्तों पर बैंगनी धब्बे', 'hi', 'onion_purple_blotch'],
+    ['శనగ కాయలకు రంధ్రాలు', 'te', 'bengalgram_pod_borer'],
+    ['మినుము ఆకులు పసుపు పచ్చ మొజాయిక్', 'te', 'blackgram_yellow_mosaic'],
+    ['मूंग के पत्ते पीले चितकबरे', 'hi', 'greengram_yellow_mosaic'],
+    ['నువ్వుల పూలు ఆకుల్లా మారాయి', 'te', 'sesame_phyllody'],
+    ['sunflower head has worms', 'en', 'sunflower_head_borer'],
+    ['జొన్న మొవ్వు ఎండిపోయింది', 'te', 'jowar_stem_borer'],
+    ['చెరకు గడ లోపల ఎర్రగా కుళ్ళింది', 'te', 'sugarcane_red_rot'],
+  ];
+  for (const [text, lang, id] of cases) {
+    const r = diagnoseOffline({ text, lang });
+    assert.equal(r.status, 'answer', text);
+    assert.equal(r.problem.id, id, text);
+  }
+});
+
+test('A short crop name inside a longer one is not mistaken for another crop', () => {
+  assert.equal(diagnoseOffline({ text: 'వేరుశనగ ఆకులపై మచ్చలు', lang: 'te' }).crop.id, 'groundnut'); // not శనగ
+  assert.equal(diagnoseOffline({ text: 'మొక్కజొన్న సుడిలో పురుగు', lang: 'te' }).crop.id, 'maize'); // not జొన్న
+  assert.equal(diagnoseOffline({ text: 'मूंगफली के पत्तों पर धब्बे', lang: 'hi' }).crop.id, 'groundnut'); // not मूंग
+  assert.equal(diagnoseOffline({ text: 'प्याज़ के पत्तों पर बैंगनी धब्बे', lang: 'hi' }).crop.id, 'onion'); // बैंगनी = purple
+});

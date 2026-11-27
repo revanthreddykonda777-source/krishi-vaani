@@ -106,14 +106,14 @@ Try these (or type them using "or type instead"):
         │ Telugu, Hindi, English stems     │  picks ONLY from the same list
         └────────────────┬─────────────────┘
                          ▼
-          Expert knowledge base (21 problems, 7 crops)
+          Expert knowledge base (39 problems, 16 crops)
                          │
                          ▼
      Repeat-back → spoken answer (browser text-to-speech) → history
 ```
 
 - **Answers only come from a vetted list** (`server/knowledge.js`). The AI cannot invent a pesticide or a dose. It can only choose an entry ID from the list, and the server checks that ID before using it.
-- **Crops:** chilli, cotton, paddy, tomato, maize, groundnut, red gram. **Problems:** thrips, mites, leaf curl virus, fruit rot, pink bollworm, whitefly, jassids, brown planthopper, blast, stem borer, bacterial leaf blight, fruit borer, early blight, late blight, tomato leaf curl virus, fall armyworm, turcicum leaf blight, tikka leaf spot, tobacco caterpillar, pod borer, fusarium wilt.
+- **Crops (16):** chilli, cotton, paddy, tomato, maize, groundnut, red gram, brinjal, onion, Bengal gram, black gram, green gram, sesame, sunflower, jowar, sugarcane. **Problems (39):** thrips, mites, leaf curl virus, fruit rot, pink bollworm, whitefly, jassids, brown planthopper, blast, stem borer, bacterial leaf blight, fruit borer, early blight, late blight, tomato leaf curl virus, fall armyworm, turcicum leaf blight, tikka leaf spot, tobacco caterpillar, pod borer, fusarium wilt, shoot and fruit borer, little leaf, onion thrips, purple blotch, yellow mosaic virus, powdery mildew, phyllody, leaf webber, head borer, Alternaria leaf spot, early shoot borer, red rot.
 - **Handling noisy, accented and mixed input:** listening is tap-to-start (never always-on), and matching uses word stems so different Telugu endings still match. Telugu, Hindi and English keywords are checked together, so mixed sentences work. The app always repeats back what it heard. After two unclear tries it suggests typing or calling the Kisan Call Centre.
 
 ### Project layout

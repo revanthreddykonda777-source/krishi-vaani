@@ -44,11 +44,24 @@ function matcherFor(keyword) {
 
 const hasAny = (text, keywords) => keywords.some((kw) => matcherFor(kw)(text));
 
-export function detectCrop(text) {
+// Words that contain a crop name but mean something else
+// ("बैंगनी" = purple, not brinjal).
+const NOT_CROP_WORDS = ['बैंगनी'].map(normalize);
+
+export function detectCrop(rawText) {
+  const text = NOT_CROP_WORDS.reduce((t, w) => t.split(w).join(' '), rawText);
+  // Every crop keyword heard. A short name heard only inside a longer name of
+  // another crop does not count: "శనగ" inside "వేరుశనగ" is groundnut, not
+  // Bengal gram; "జొన్న" inside "మొక్కజొన్న" is maize; "मूंग" inside "मूंगफली".
+  const heard = [];
+  for (const [id, crop] of Object.entries(CROPS)) {
+    for (const kw of crop.kw) if (matcherFor(kw)(text)) heard.push({ id, kw: normalize(kw.replace(/\*$/, '')) });
+  }
+  const counts = (h) => !heard.some((o) => o.id !== h.id && o.kw.length > h.kw.length && o.kw.includes(h.kw));
   let best = null;
   let bestHits = 0;
-  for (const [id, crop] of Object.entries(CROPS)) {
-    const hits = crop.kw.filter((kw) => matcherFor(kw)(text)).length;
+  for (const id of Object.keys(CROPS)) {
+    const hits = heard.filter((h) => h.id === id && counts(h)).length;
     if (hits > bestHits) {
       best = id;
       bestHits = hits;
